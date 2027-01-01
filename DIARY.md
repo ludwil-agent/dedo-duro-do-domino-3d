@@ -174,3 +174,41 @@
 - **Grau honesto:** visual ~84% → **~86%** do prompt; pedras e palito bem
   mais próximos do pedido, ainda modelados em código no teto fluido do
   celular dele. Aguardando ele aprovar o visual do palito novo.
+
+## 01/01/2027 13:13 — caminho das pedras corrigido (print do Wilson)
+
+- Wilson mandou print da mesa: as pedras pareciam **bagunçadas**, com
+  pedra que não tinha nada a ver se encaixando na outra, sem caminho
+  contínuo. Pediu o jogo certinho: pedra dando continuidade na pedra,
+  desenhando o caminho pela mesa, tipo caracol, até o fim. Às 13:33 ele
+  autorizou expressamente mexer na pasta mesmo assim e decidiu publicar
+  **só a correção no GitHub** por enquanto — vitrines depois do ok dele.
+- **Diagnóstico:** a regra do dominó estava certa (`logic.js` recusa
+  pedra que não casa; a cadeia guarda esquerda/direita consistentes).
+  O bug era visual, no desenho: nas fileiras ímpares da serpentina o
+  código invertia os valores **e** o eixo da pedra ao mesmo tempo,
+  espelhando a pedra — a face encostada na anterior mostrava o valor
+  errado. Além disso cada fileira era centralizada pelo número atual de
+  pedras, quebrando a curva com pedra solta, o espaçamento entre
+  fileiras era grande e com 28 pedras a sequência estourava o feltro.
+  A cena de demonstração do zoom também montava pedras soltas sem
+  encaixe; foi trocada por uma sequência válida de verdade.
+- **Correção:** layout novo puro e testável em `logic.js`
+  (`chainLayout`): caminho único ancorado tipo caracol — pedras
+  encostando uma na outra pelos extents reais (duplo atravessado ocupa
+  a largura, pedra normal o comprimento), cada fileira começa
+  exatamente embaixo do fim da anterior, pedra da curva encosta na
+  fileira vizinha, metade que casa sempre virada para a pedra anterior
+  em qualquer fileira, marcadores verdes nas duas pontas abertas
+  certas, pedras encolhendo um pouco conforme a sequência cresce para
+  as **28 caberem no feltro**. Zoom amplo enquadra o caminho inteiro
+  pelos limites reais, pausado, X para voltar.
+- **Testes:** lógica **746/746** (inclui todo prefixo 1–28 de uma
+  sequência completa: encaixe ponta a ponta, sem sobreposição, dentro
+  do feltro; regressão das fileiras ímpares sem espelho; 40 partidas
+  simuladas conferindo o caminho depois de cada jogada). Navegador
+  tamanho celular **24/24** (inclui vários turnos reais com caminho
+  contínuo, 28 pedras cabendo em caracol, zoom pausando e X retomando).
+  Screenshots novos: `screenshots/chain.png` (mesa com caminho
+  contínuo) e `screenshots/zoom.png` (vista de cima pausada com as 28
+  pedras no caminho).

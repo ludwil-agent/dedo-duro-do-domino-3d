@@ -252,6 +252,142 @@
     return spy;
   }
 
+  /* ---- Board chain layout ----------------------------------------------
+     One continuous anchored path ("caracol" / serpentine) across the
+     felt: tiles butt against each other, each row starts exactly under
+     the end of the previous row, and the matching half of every tile
+     faces the tile it matches. Pure and testable: the renderer only
+     draws what this returns.
+     Coordinates: x across the table, z towards the player (front row
+     first, later rows further away, z decreasing). Felt spans roughly
+     x [-5.2, 5.2], z [-5.55, 1.15]. */
+  function chainLayout(chain) {
+    if (!chain || !chain.length) {
+      const empty = [];
+      empty.bounds = null; empty.start = null; empty.end = null;
+      return empty;
+    }
+    const n = chain.length;
+    // Tiles shrink a little as the chain grows so all 28 always fit.
+    let L = n <= 10 ? 1.34 : n <= 16 ? 1.22 : n <= 22 ? 1.12 : 1.04;
+    const GAP = 0.05;        // gap between neighbouring tiles on the path
+    const ROW_GAP = 0.06;    // gap between row bands
+    const MAX_ROW = 7.75;    // widest a row may pack before it turns
+    const isDbl = c => c.tile.a === c.tile.b;
+
+    function compute(len) {
+      const W = len * 0.53;
+      const extent = c => (isDbl(c) ? W : len);  // along the path
+      const cross = c => (isDbl(c) ? len : W);   // across the path
+      // pack the chain into rows, in order, by real tile extents
+      const rows = [];
+      let cur = [], curWidth = 0;
+      for (const c of chain) {
+        const e = extent(c);
+        const add = cur.length ? GAP + e : e;
+        if (cur.length && curWidth + add > MAX_ROW) {
+          rows.push({ tiles: cur, width: curWidth });
+          cur = []; curWidth = 0;
+        }
+        curWidth += cur.length ? GAP + e : e;
+        cur.push(c);
+      }
+      if (cur.length) rows.push({ tiles: cur, width: curWidth });
+      for (const row of rows)
+        row.band = Math.max(...row.tiles.map(cross));
+
+      const items = [];
+      let topEdge = 0.66;              // front edge of the first row band
+      let prevLeft = null, prevRight = null;
+      rows.forEach((row, r) => {
+        const dir = r % 2 === 0 ? 1 : -1;   // direction of travel
+        const z = topEdge - row.band / 2;
+        // Anchor: row 0 centred; every later row starts exactly under
+        // the end of the previous row, so the curve never breaks.
+        let leftEdge, rightEdge;
+        if (r === 0) { leftEdge = -row.width / 2; rightEdge = row.width / 2; }
+        else if (dir < 0) { rightEdge = prevRight; leftEdge = rightEdge - row.width; }
+        else { leftEdge = prevLeft; rightEdge = leftEdge + row.width; }
+        let cursor = dir > 0 ? leftEdge : rightEdge;
+        row.tiles.forEach((c, ti) => {
+          const e = extent(c), cr = cross(c), dbl = isDbl(c);
+          const x = cursor + dir * e / 2;
+          cursor += dir * (e + GAP);
+          // Corner tiles lean towards the neighbouring row so the path
+          // butts together at the turn even when a crossed double makes
+          // this row's band taller than the tile itself.
+          let zOff = 0;
+          if (ti === 0 && r > 0) zOff += (row.band - cr) / 2;
+          if (ti === row.tiles.length - 1 && r < rows.length - 1)
+            zOff -= (row.band - cr) / 2;
+          const tz = z + zOff;
+          // Halves: "in" is the half that matches the previous tile
+          // (chain left), "out" the exposed half (chain right). For a
+          // normal tile they lie along the path; for a crossed double
+          // they lie across it, in-half towards the previous row.
+          const inHalf = dbl
+            ? { x, z: tz + len / 4, value: c.left }
+            : { x: x - dir * len / 4, z: tz, value: c.left };
+          const outHalf = dbl
+            ? { x, z: tz - len / 4, value: c.right }
+            : { x: x + dir * len / 4, z: tz, value: c.right };
+          items.push({
+            c, x, z: tz, dir, row: r, dbl,
+            w: len, h: W, extent: e, cross: cr, inHalf, outHalf,
+          });
+        });
+        prevLeft = leftEdge; prevRight = rightEdge;
+        topEdge -= row.band + ROW_GAP;
+      });
+
+      const bounds = {
+        minX: Math.min(...items.map(i => i.x - i.extent / 2)),
+        maxX: Math.max(...items.map(i => i.x + i.extent / 2)),
+        minZ: Math.min(...items.map(i => i.z - i.cross / 2)),
+        maxZ: Math.max(...items.map(i => i.z + i.cross / 2)),
+      };
+      // Centre the whole path on the felt; slide it back if the curve
+      // drifted towards a corner. Relative positions never change, so
+      // the path stays continuous.
+      const shiftX = -(bounds.minX + bounds.maxX) / 2;
+      let shiftZ = 0;
+      if (bounds.minZ < -5.15) shiftZ = -5.15 - bounds.minZ;
+      if (bounds.maxZ + shiftZ > 0.95) shiftZ = 0.95 - bounds.maxZ;
+      if (shiftX || shiftZ) {
+        for (const it of items) {
+          it.x += shiftX; it.z += shiftZ;
+          it.inHalf.x += shiftX; it.inHalf.z += shiftZ;
+          it.outHalf.x += shiftX; it.outHalf.z += shiftZ;
+        }
+        bounds.minX += shiftX; bounds.maxX += shiftX;
+        bounds.minZ += shiftZ; bounds.maxZ += shiftZ;
+      }
+      items.bounds = bounds;
+      const first = items[0], last = items[items.length - 1];
+      const clampX = v => Math.max(-5.0, Math.min(5.0, v));
+      items.start = {   // open end before the first tile
+        x: clampX(first.x - first.dir * (first.extent / 2 + 0.3)),
+        z: first.z, value: first.c.left,
+      };
+      items.end = {     // open end after the last tile
+        x: clampX(last.x + last.dir * (last.extent / 2 + 0.3)),
+        z: last.z, value: last.c.right,
+      };
+      return items;
+    }
+
+    let items = compute(L);
+    // Safety net: if drift ever made the path wider than the felt,
+    // shrink the tiles a touch and lay it out again.
+    for (let tries = 0; tries < 6 &&
+         (items.bounds.maxX - items.bounds.minX > 9.9 ||
+          items.bounds.maxZ - items.bounds.minZ > 5.7); tries++) {
+      L *= 0.94;
+      items = compute(L);
+    }
+    return items;
+  }
+
   /* ---- Chapters -------------------------------------------------------- */
   const CHAPTERS = [
     { n: 1,  spies: 1, speed: 0.55, red: 0,    spawn: 9,  theme: 0, tricks: [] },
@@ -270,7 +406,7 @@
     mulberry32, makeDeck, shuffle, pips, handPips, deal, legalMoves,
     canPlay, play, drawTile, pass, cpuChoose,
     makeSpyBrain, spyObserve, spyDeliver, makeKnowledge, knowledgeForget,
-    arrowHit, CHAPTERS,
+    arrowHit, chainLayout, CHAPTERS,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.DominoLogic = api;

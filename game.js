@@ -855,46 +855,33 @@ function drawTable() {
   sphere3([4.46, 0.5, -4.72], 0.16, '#ffd94d', 0.45);
 }
 
-/* Board chain layout: serpentine rows on the table. */
-function chainLayout(chain) {
-  const out = [];
-  const TW = 1.34, TH = 0.72, GAP = 0.07;
-  const perRow = 6;
-  chain.forEach((c, i) => {
-    const row = Math.floor(i / perRow);
-    const col = i % perRow;
-    const dir = row % 2 === 0 ? 1 : -1;
-    const rowCount = Math.min(perRow, chain.length - row * perRow);
-    const startX = -(rowCount - 1) * (TW + GAP) / 2;
-    const x = dir > 0 ? startX + col * (TW + GAP) : -startX - col * (TW + GAP);
-    const z = -0.35 - row * 1.3;
-    const dbl = c.tile.a === c.tile.b;
-    out.push({ c, x, z, dir, dbl, row });
-  });
-  return out;
-}
+/* Board chain: one continuous anchored path on the felt ("caracol").
+   Layout lives in logic.js (pure, unit-tested): tiles butt against each
+   other, each row starts under the end of the previous one, and the
+   matching half of every tile faces the tile it matches. */
+function chainLayout(chain) { return L.chainLayout(chain); }
 function drawChain() {
   if (!G.state) return;
   const items = chainLayout(G.state.chain);
   for (const it of items) {
     const pop = G.anim[it.c.tile.id];
     const lift = pop ? Math.sin(clamp(pop.t, 0, 1) * Math.PI) * 0.55 : 0;
-    shadow3([it.x, 0.12, it.z], 0.55, 0.34, 0.3);
-    const u = it.dbl ? [0, 0, 1] : [it.dir, 0, 0];
-    const v = it.dbl ? [1, 0, 0] : [0, 0, -it.dir];
-    const va = it.dir > 0 ? it.c.left : it.c.right;
-    const vb = it.dir > 0 ? it.c.right : it.c.left;
-    tile3([it.x, 0.22 + lift, it.z], 1.32, 0.7, 0.23, u, v, va, vb, {});
+    shadow3([it.x, 0.12, it.z], it.extent / 2 + 0.06, it.cross / 2, 0.3);
+    // u = tile length axis pointing along the path, so the half drawn
+    // at -u is always chain-left (the one matching the previous tile)
+    // and +u is chain-right — on every row, whichever way it runs.
+    // Doubles sit crossed, length across the path.
+    const u = it.dbl ? [0, 0, -1] : [it.dir, 0, 0];
+    const v = it.dbl ? [-1, 0, 0] : [0, 0, -it.dir];
+    tile3([it.x, 0.22 + lift, it.z], it.w, it.h, 0.23, u, v,
+          it.c.left, it.c.right, {});
   }
-  // glowing end markers when it's the human turn
+  // glowing markers on the two open ends when it's the human turn
   if (G.mode === 'match' && G.state.turn === 'human' && G.state.ends && !G.state.over) {
     const pulse = 0.55 + Math.sin(G.time * 5) * 0.25;
-    const endsAt = [items[0], items[items.length - 1]];
-    endsAt.forEach((it, i) => {
-      if (!it) return;
-      const dx = (i === 0 ? -1 : 1) * (it.dir > 0 ? 1 : -1) * 0;
-      sphere3([it.x + (i === 0 ? -0.85 : 0.85) * (it.row % 2 ? -1 : 1) * (i === 0 ? 1 : 1) + dx,
-               0.32 + Math.sin(G.time * 4 + i) * 0.07, it.z],
+    [items.start, items.end].forEach((end, i) => {
+      if (!end) return;
+      sphere3([end.x, 0.32 + Math.sin(G.time * 4 + i) * 0.07, end.z],
               0.16, '#57d98d', 1, pulse + 0.3);
     });
   }
@@ -1957,11 +1944,11 @@ function zoomFraming() {
   const items = G.state && G.state.chain.length ? chainLayout(G.state.chain) : [];
   if (!items.length)
     return { yaw: 0, pitch: 1.12, dist: 14.5, tx: 0, ty: -0.1, tz: -2.2 };
-  const xs = items.map(i => i.x), zs = items.map(i => i.z);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-  const spanX = Math.max(...xs) - Math.min(...xs) + 2.6;   // tile + margins
-  const spanZ = Math.max(...zs) - Math.min(...zs) + 2.2;
+  const b = items.bounds;
+  const cx = (b.minX + b.maxX) / 2;
+  const cz = (b.minZ + b.maxZ) / 2;
+  const spanX = b.maxX - b.minX + 1.6;   // whole path + margins
+  const spanZ = b.maxZ - b.minZ + 1.6;
   const portrait = W <= H;
   // distance so the chain spans most of the width (portrait is narrow)
   const byWidth = spanX * (portrait ? 1.85 : 0.95);
@@ -2291,6 +2278,29 @@ function loop(now) {
   render(G.paused ? 0 : dt);
 }
 
+/* A real, continuous chain for screenshots: an Eulerian trail through
+   all 28 tiles, so every tile matches the one before it. */
+const TRAIL = [[6,6],[6,3],[3,3],[3,5],[5,5],[5,2],[2,2],[2,4],[4,4],
+  [4,1],[1,1],[1,0],[0,0],[0,6],[6,4],[4,0],[0,3],[3,1],[1,5],[5,0],
+  [0,2],[2,6],[6,5],[5,4],[4,3],[3,2],[2,1],[1,6]];
+function trailChain(count) {
+  return TRAIL.slice(0, count).map(([a, b]) => ({
+    tile: { id: Math.min(a, b) + '-' + Math.max(a, b), a: Math.min(a, b), b: Math.max(a, b) },
+    left: a, right: b,
+  }));
+}
+function setTrailScene(count) {
+  const chain = trailChain(count);
+  const used = new Set(chain.map(c => c.tile.id));
+  const rest = L.makeDeck().filter(t => !used.has(t.id));
+  G.state.chain = chain;
+  G.state.human = rest.slice(0, 6);
+  G.state.cpu = rest.slice(6, 12);
+  G.state.boneyard = rest.slice(12);
+  G.state.ends = { left: chain[0].left, right: chain[chain.length - 1].right };
+  G.state.turn = 'human';
+}
+
 /* ---------------- boot + screenshot/debug hooks -------------------------- */
 const params = new URLSearchParams(location.search);
 if (params.get('lang') === 'pt') lang = 'pt';
@@ -2330,19 +2340,16 @@ if (scene && scene !== 'menu') {
     sp.bubble = T().bubbles.peek[1]; sp.bubbleT = 99;
     spawnSpy({ red: false, phase: 'enter', pos: [5.2, -3.9, 4.7] });
     spawnSpy({ red: true, phase: 'enter', pos: [-5.4, -3.9, 4.6] });
-  } else if (scene === 'zoom' || scene === 'rival' || scene === 'hands') {
+  } else if (scene === 'zoom' || scene === 'rival' || scene === 'hands' || scene === 'chain') {
     const sp = spawnSpy({ red: false, phase: 'inspect', pos: [0.4, -3.18, 4.28] });
     sp.groundY = -3.18; beginInspect(sp);
     sp.bubble = T().bubbles.peek[0]; sp.bubbleT = 99;
-    if (scene === 'zoom') {
-      // longer chain so the wide framing shows the whole table of tiles
-      const pool = [...G.state.human, ...G.state.cpu, ...G.state.boneyard];
-      G.state.chain = pool.slice(0, 9).map(tile => ({ tile, left: tile.a, right: tile.b }));
-      G.state.human = pool.slice(9, 15); G.state.cpu = pool.slice(15, 21);
-      G.state.boneyard = pool.slice(21);
-      G.state.ends = { left: pool[0].a, right: pool[8].b };
-      G.state.turn = 'human';
-      openZoom();
+    if (scene === 'zoom' || scene === 'chain') {
+      // a real continuous chain (every tile matches the previous one),
+      // long enough to draw the whole caracol path on the table
+      setTrailScene(scene === 'zoom' ? 28 : 12);
+      if (scene === 'chain') { /* normal camera, whole path on the felt */ }
+      else openZoom();
       // settle the camera instantly for the screenshot
       Object.assign(G.cam, G.camTarget); G.camTarget = null;
     } else if (scene === 'rival') {

@@ -28,6 +28,11 @@ ever stopping the domino match.
 - 📸 **The camera:** every peeked tile gets a click and a flash — the photo
   is the espionage record. Eliminated before delivery, the secret dies
   with the snitch.
+- 🐌 **One continuous path:** the tiles on the table draw a single
+  anchored snail path — every tile butts against the previous one with
+  the matching half touching, doubles crossed, rows turning back under
+  the end of the row before, green markers on the two open ends. All
+  28 tiles fit on the felt.
 - 🔍 **Top-view zoom:** tap the TOP button for a wide top image of the
   whole table of tiles — the game **pauses** while you look (snitches
   frozen), and the ✕ button jumps you back in to shoot.
@@ -62,8 +67,8 @@ photographed **and** delivered.
 ## Tests
 
 ```bash
-node tests/logic.test.cjs   # 588 rule/AI/spy/arrow checks
-# browser: open index.html?autotest=1  (20/20 in headless Chromium, incl. zoom pause/resume + corner draw button)
+node tests/logic.test.cjs   # 746 rule/AI/spy/arrow/board-path checks
+# browser: open index.html?autotest=1  (24/24 in headless Chromium, incl. continuous table path + zoom pause/resume)
 ```
 
 ## Support

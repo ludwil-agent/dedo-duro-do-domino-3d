@@ -158,6 +158,108 @@ for (const diff of ['easy', 'normal', 'hard']) {
   ok(spy.hp === 0 && spy.eliminated, '3rd hit: eliminated');
 }
 
+// board layout: one continuous anchored path ("caracol"), matching
+// halves touching, no overlaps, all 28 tiles fit on the felt
+{
+  const TRAIL = [[6,6],[6,3],[3,3],[3,5],[5,5],[5,2],[2,2],[2,4],[4,4],
+    [4,1],[1,1],[1,0],[0,0],[0,6],[6,4],[4,0],[0,3],[3,1],[1,5],[5,0],
+    [0,2],[2,6],[6,5],[5,4],[4,3],[3,2],[2,1],[1,6]];
+  const mkChain = pairs => pairs.map(([a, b]) => ({
+    tile: { id: Math.min(a, b) + '-' + Math.max(a, b),
+            a: Math.min(a, b), b: Math.max(a, b) },
+    left: a, right: b,
+  }));
+  const rect = it => ({
+    x1: it.x - it.extent / 2, x2: it.x + it.extent / 2,
+    z1: it.z - it.cross / 2, z2: it.z + it.cross / 2,
+  });
+  const rectGap = (r, s) => Math.hypot(
+    Math.max(0, Math.max(r.x1 - s.x2, s.x1 - r.x2)),
+    Math.max(0, Math.max(r.z1 - s.z2, s.z1 - r.z2)));
+  const overlaps = (r, s) =>
+    r.x1 < s.x2 - 1e-9 && s.x1 < r.x2 - 1e-9 &&
+    r.z1 < s.z2 - 1e-9 && s.z1 < r.z2 - 1e-9;
+
+  function checkLayout(chain, label) {
+    const items = L.chainLayout(chain);
+    ok(items.length === chain.length, label + ': every tile laid out');
+    const b = items.bounds;
+    ok(b.minX >= -5.2 && b.maxX <= 5.2 && b.minZ >= -5.55 && b.maxZ <= 1.15,
+       label + ': path fits on the felt');
+    let bad = '';
+    for (let i = 0; i < items.length && !bad; i++) {
+      const it = items[i];
+      // halves carry the chain values, in-half behind, out-half ahead
+      if (it.inHalf.value !== it.c.left || it.outHalf.value !== it.c.right)
+        bad = 'half values swapped at ' + i;
+      if (!it.dbl && (it.outHalf.x - it.inHalf.x) * it.dir <= 0)
+        bad = 'tile mirrored on row ' + it.row + ' at ' + i;
+      if (it.dbl && it.extent >= it.cross)
+        bad = 'double not crossed at ' + i;
+      for (let j = i + 1; j < items.length; j++)
+        if (overlaps(rect(it), rect(items[j]))) { bad = 'overlap ' + i + '/' + j; break; }
+      if (i + 1 < items.length) {
+        const nx = items[i + 1];
+        if (it.outHalf.value !== nx.inHalf.value)
+          bad = 'matching halves differ at ' + i;
+        if (rectGap(rect(it), rect(nx)) > 0.09)
+          bad = 'path broken between ' + i + ' and ' + (i + 1) +
+                ' (gap ' + rectGap(rect(it), rect(nx)).toFixed(2) + ')';
+      }
+    }
+    ok(!bad, label + ': continuous matching path' + (bad ? ' — ' + bad : ''));
+    if (items.length) {
+      ok(items.start.value === chain[0].left &&
+         items.end.value === chain[chain.length - 1].right,
+         label + ': open-end markers on the right values');
+    }
+    return items;
+  }
+
+  // every prefix of a full 28-tile trail, 1..28
+  for (let n = 1; n <= 28; n++)
+    checkLayout(mkChain(TRAIL.slice(0, n)), 'trail of ' + n);
+  const full = checkLayout(mkChain(TRAIL), 'full 28-tile trail');
+  ok(new Set(full.map(i => i.row)).size >= 3,
+     'full trail turns into a caracol of several rows');
+
+  // odd rows run right-to-left: the regression Wilson photographed.
+  // The matching half must face the previous tile, not mirror away.
+  {
+    const items = L.chainLayout(mkChain(TRAIL.slice(0, 14)));
+    const odd = items.filter(i => i.row % 2 === 1 && !i.dbl);
+    ok(odd.length > 0 && odd.every(i => i.dir === -1 &&
+       i.inHalf.x > i.outHalf.x && i.inHalf.value === i.c.left),
+       'odd rows: matching half faces the previous tile (no mirror)');
+  }
+
+  // real simulated matches: layout holds after every single play
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = L.deal(seed, 'draw');
+    const rng = L.mulberry32(seed * 13 + 5);
+    let guard = 0, badAt = -1;
+    while (!s.over && guard++ < 500) {
+      const who = s.turn;
+      const ms = L.legalMoves(s, who);
+      const move = who === 'cpu'
+        ? L.cpuChoose(s, L.makeKnowledge(), 'normal', rng)
+        : (ms.length ? ms[Math.floor(rng() * ms.length)] : null);
+      if (move) {
+        L.play(s, who, move.tile.id, move.side);
+        const items = L.chainLayout(s.chain);
+        for (let i = 0; i + 1 < items.length; i++) {
+          if (items[i].outHalf.value !== items[i + 1].inHalf.value ||
+              rectGap(rect(items[i]), rect(items[i + 1])) > 0.09 ||
+              overlaps(rect(items[i]), rect(items[i + 1]))) { badAt = i; break; }
+        }
+        if (badAt >= 0) break;
+      } else if (s.boneyard.length) L.drawTile(s, who);
+      else L.pass(s, who);
+    }
+    ok(badAt < 0, 'match seed ' + seed + ': path continuous after every play');
+  }
+}
+
 // chapters: 10, progressive, reds mix in later
 ok(L.CHAPTERS.length === 10, '10 chapters');
 ok(L.CHAPTERS[0].spies === 1 && L.CHAPTERS[9].spies === 5, 'spies 1 -> 5');

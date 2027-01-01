@@ -85,6 +85,69 @@
       step(1.2);
       ok(G.time > frozenTime, 'after X, the game runs again');
 
+      // board path: play several real turns, the chain must stay one
+      // continuous caracol with matching halves touching (Wilson's
+      // screenshot regression: odd rows used to mirror the tile)
+      {
+        const rect = it => ({
+          x1: it.x - it.extent / 2, x2: it.x + it.extent / 2,
+          z1: it.z - it.cross / 2, z2: it.z + it.cross / 2,
+        });
+        const gap = (r, s) => Math.hypot(
+          Math.max(0, Math.max(r.x1 - s.x2, s.x1 - r.x2)),
+          Math.max(0, Math.max(r.z1 - s.z2, s.z1 - r.z2)));
+        const pathOk = () => {
+          const items = L.chainLayout(G.state.chain);
+          for (let i = 0; i + 1 < items.length; i++) {
+            if (items[i].outHalf.value !== items[i + 1].inHalf.value) return false;
+            if (gap(rect(items[i]), rect(items[i + 1])) > 0.09) return false;
+          }
+          const b = items.bounds;
+          return !b || (b.minX >= -5.2 && b.maxX <= 5.2 &&
+                        b.minZ >= -5.55 && b.maxZ <= 1.15);
+        };
+        let turns = 0, pathBad = false;
+        G.spawnTimer = 999;
+        while (turns < 14 && !G.state.over) {
+          const who = G.state.turn;
+          const ms = L.legalMoves(G.state, who);
+          if (ms.length) {
+            const m = ms[turns % ms.length];
+            const r = L.play(G.state, who, m.tile.id, m.side);
+            if (!r.ok || !pathOk()) { pathBad = true; break; }
+            turns++;
+          } else if (G.state.boneyard.length) L.drawTile(G.state, who);
+          else L.pass(G.state, who);
+          if (turns > 30) break;
+        }
+        render(0.016);
+        ok(!pathBad && turns >= 6,
+           'several real turns: table path stays continuous, matching halves touching');
+        // full 28-tile trail fits and turns into rows
+        const TRAIL = [[6,6],[6,3],[3,3],[3,5],[5,5],[5,2],[2,2],[2,4],
+          [4,4],[4,1],[1,1],[1,0],[0,0],[0,6],[6,4],[4,0],[0,3],[3,1],
+          [1,5],[5,0],[0,2],[2,6],[6,5],[5,4],[4,3],[3,2],[2,1],[1,6]];
+        const savedChain = G.state.chain;
+        G.state.chain = TRAIL.map(([a, b]) => ({
+          tile: { id: Math.min(a, b) + '-' + Math.max(a, b),
+                  a: Math.min(a, b), b: Math.max(a, b) },
+          left: a, right: b,
+        }));
+        G.state.over = false; G.state.turn = 'human';
+        G.state.ends = { left: 6, right: 6 };
+        const fullItems = L.chainLayout(G.state.chain);
+        ok(pathOk() && new Set(fullItems.map(i => i.row)).size >= 3,
+           'all 28 tiles fit on the felt as a caracol path');
+        document.getElementById('zoomBtn').click();
+        ok(G.zoomOpen && G.paused && G.camTarget &&
+           Math.abs(G.camTarget.tx) < 1.5,
+           'zoom frames the whole path and pauses');
+        document.getElementById('zoomClose').click();
+        ok(!G.zoomOpen && !G.paused, 'X resumes after full-path zoom');
+        G.state.chain = savedChain;
+        render(0.016);
+      }
+
       // buy button: small, red, translucent, blinking, corner, tappable
       const pool = [...G.state.human, ...G.state.cpu, ...G.state.boneyard];
       G.state.human = pool.filter(t => t.a > 1 && t.b > 1).slice(0, 6);
