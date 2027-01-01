@@ -1,4 +1,4 @@
-/* DEDO-DURO DO DOMINÓ 3D — Domino Snitch 3D
+/* SNITCH DOMINO 3D — DEDO-DURO DO DOMINÓ 3D
    Designed and directed by Wilson de Jesus (Ludwil Unity), built with AI assistance.
    Own lightweight 3D renderer (canvas, painter-sorted) + pure logic in logic.js.
    No dependencies: runs fluid on a weak phone and publishes anywhere static. */
@@ -12,7 +12,9 @@ const dist2 = (x1, y1, x2, y2) => (x1 - x2) ** 2 + (y1 - y2) ** 2;
 /* ---------------- i18n (English first, 🇧🇷 button switches everything) --- */
 const STR = {
   en: {
-    tagline: 'Play your tiles. Protect your secrets!',
+    tagline: 'Play your tiles. Guard your secrets!',
+    zoom: 'TOP', zoomTitle: '🔍 Top view — game paused',
+    zoomHint: 'Look at the table calmly. Tap ✕ to jump back in!',
     play: '▶ PLAY', chapters: '🕵️ Chapters', how: '❓ How to play',
     records: '🏆 Records', settings: '⚙️ Settings', back: '⬅ Back',
     chapter: 'Chapter', shoot: 'SHOOT ∞',
@@ -56,6 +58,7 @@ const STR = {
     howBody: `<p>🎲 <b>Dominoes for real:</b> 28 tiles, 7 for you, 7 for the computer, 14 in the boneyard. Tap a glowing tile to play it. No move? Draw until you can play, or pass.</p>
       <p>🕵️ <b>The snitches:</b> little black spies (and red ones later!) sneak up, climb your hands and peek at your tiles one by one. Then they run up the staircase to tell the computer — and only then does the computer learn those tiles and start blocking you.</p>
       <p>📸 Each snitch carries a little camera: when it peeks at a tile, <b>click — flash!</b> — it photographs your tile. After the photos it runs for the staircase to deliver them.</p><p>🏹 <b>Your bow — infinite arrows:</b> aim fast like a sniper — move to aim, tap/click anywhere (or the SHOOT button) to fire, as many arrows as you want. <b>3 hits</b> eliminate a snitch: the 1st startles it, the 2nd slows it down, the 3rd drops it — before it delivers your secrets!</p>
+      <p>🔍 <b>Top view:</b> tap the TOP button to zoom over the table and see every tile from above — the game <b>pauses</b> while you look, snitches frozen. Tap the ✕ to jump back in and shoot!</p>
       <p>⭐ Win the domino game, protect your secrets and drop snitches to earn 3 stars in each of the 10 chapters.</p>`,
     recordsTitle: '🏆 Records',
     noRecords: 'No matches yet — play your first chapter!',
@@ -81,6 +84,8 @@ const STR = {
   },
   pt: {
     tagline: 'Jogue suas pedras. Proteja seus segredos!',
+    zoom: 'MESA', zoomTitle: '🔍 Vista de cima — jogo pausado',
+    zoomHint: 'Olhe a mesa com calma. Toque no ✕ pra voltar e eliminar o dedo-duro!',
     play: '▶ JOGAR', chapters: '🕵️ Capítulos', how: '❓ Como jogar',
     records: '🏆 Recordes', settings: '⚙️ Configurações', back: '⬅ Voltar',
     chapter: 'Capítulo', shoot: 'ATIRAR ∞',
@@ -124,6 +129,7 @@ const STR = {
     howBody: `<p>🎲 <b>Dominó de verdade:</b> 28 pedras, 7 pra você, 7 pro computador, 14 no monte. Toque numa pedra brilhando pra jogar. Sem jogada? Compre até conseguir, ou passe.</p>
       <p>🕵️ <b>Os dedo-duros:</b> espiõezinhos pretos (e vermelhos depois!) chegam sorrateiros, sobem nas suas mãos e espiam suas pedras uma por uma. Depois correm pra escadaria pra contar pro computador — e só aí ele aprende aquelas pedras e começa a te fechar.</p>
       <p>📸 Cada dedo-duro tem uma camerazinha: quando espia uma pedra, <b>clique — flash!</b> — ele fotografa sua pedra. Depois das fotos, corre pra escadaria pra entregar.</p><p>🏹 <b>Seu arco — flechas infinitas:</b> mire rapidinho igual sniper — mova pra mirar, toque/clique em qualquer lugar (ou no botão ATIRAR) pra disparar, quantas flechas quiser. <b>3 acertos</b> eliminam um dedo-duro: o 1º assusta, o 2º deixa lento, o 3º derruba — antes de ele entregar seus segredos!</p>
+      <p>🔍 <b>Vista de cima:</b> toque no botão MESA pra dar zoom sobre a mesa e enxergar todas as pedras de cima — o jogo <b>pausa</b> enquanto você olha, dedo-duros congelados. Toque no ✕ pra voltar e atirar!</p>
       <p>⭐ Vença no dominó, proteja seus segredos e derrube dedo-duros pra ganhar 3 estrelas em cada um dos 10 capítulos.</p>`,
     recordsTitle: '🏆 Recordes',
     noRecords: 'Nenhuma partida ainda — jogue o primeiro capítulo!',
@@ -268,6 +274,8 @@ const G = {
   handShake: 0,
   time: 0,
   paused: false,
+  zoomOpen: false,   // top-view zoom: game truly paused while open
+  camPrev: null,
   demo: false,
   lastShot: 0,
   aim: { x: innerWidth / 2, y: innerHeight / 2 },
@@ -355,13 +363,30 @@ function sphere3(c, r, color, yScale, alpha) {
   const p = project(c); if (!p) return;
   push(p.d, () => {
     const rx = r * p.s, ry = rx * (yScale || 1);
-    const g = ctx.createRadialGradient(p.x - rx * 0.35, p.y - ry * 0.4, rx * 0.1, p.x, p.y, rx * 1.15);
-    g.addColorStop(0, shade(color, 1.45));
-    g.addColorStop(0.55, color);
-    g.addColorStop(1, shade(color, 0.55));
+    if (rx < 0.4) return;
+    // warm key light (top-left), cool fill, soft terminator
+    const g = ctx.createRadialGradient(p.x - rx * 0.38, p.y - ry * 0.44, rx * 0.08, p.x + rx * 0.12, p.y + ry * 0.18, rx * 1.28);
+    g.addColorStop(0, shade(color, 1.62));
+    g.addColorStop(0.34, shade(color, 1.18));
+    g.addColorStop(0.68, color);
+    g.addColorStop(0.9, shade(color, 0.66));
+    g.addColorStop(1, shade(color, 0.5));
     if (alpha != null) ctx.globalAlpha = alpha;
     ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
     ctx.fillStyle = g; ctx.fill();
+    // rim light on the shadow side (cinematic edge)
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, rx * 0.985, ry * 0.985, 0, Math.PI * 0.08, Math.PI * 0.72);
+    ctx.strokeStyle = 'rgba(255,232,190,.38)';
+    ctx.lineWidth = Math.max(1, rx * 0.07); ctx.stroke();
+    // specular kiss
+    if (rx > 7) {
+      const sg = ctx.createRadialGradient(p.x - rx * 0.4, p.y - ry * 0.46, 0, p.x - rx * 0.4, p.y - ry * 0.46, rx * 0.34);
+      sg.addColorStop(0, 'rgba(255,255,248,.55)');
+      sg.addColorStop(1, 'rgba(255,255,248,0)');
+      ctx.beginPath(); ctx.ellipse(p.x - rx * 0.4, p.y - ry * 0.46, rx * 0.34, ry * 0.26, -0.5, 0, Math.PI * 2);
+      ctx.fillStyle = sg; ctx.fill();
+    }
     ctx.globalAlpha = 1;
   });
   return p;
@@ -370,40 +395,61 @@ function capsule3(a, b, r, color, alpha) {
   const pa = project(a), pb = project(b);
   if (!pa || !pb) return;
   push((pa.d + pb.d) / 2, () => {
-    if (alpha != null) ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y);
+    const wAvg = Math.max(1, 2 * r * ((pa.s + pb.s) / 2));
+    const baseA = alpha == null ? 1 : alpha;
     ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(1, 2 * r * ((pa.s + pb.s) / 2));
-    ctx.strokeStyle = color; ctx.stroke();
-    // soft top light
-    ctx.beginPath();
-    ctx.moveTo(pa.x, pa.y - r * pa.s * 0.35); ctx.lineTo(pb.x, pb.y - r * pb.s * 0.35);
-    ctx.lineWidth = Math.max(1, r * ((pa.s + pb.s) / 2) * 0.7);
-    ctx.strokeStyle = shade(color, 1.35); ctx.globalAlpha = (alpha == null ? 1 : alpha) * 0.5;
-    ctx.stroke();
+    const stroke = (dy, width, style, aMul) => {
+      ctx.beginPath();
+      ctx.moveTo(pa.x, pa.y + dy * pa.s); ctx.lineTo(pb.x, pb.y + dy * pb.s);
+      ctx.lineWidth = Math.max(1, width);
+      ctx.strokeStyle = style; ctx.globalAlpha = baseA * aMul; ctx.stroke();
+    };
+    // soft dark underside, body, warm top light, thin rim — round organic limb
+    stroke(r * 0.34, wAvg * 1.02, shade(color, 0.52), 0.85);
+    stroke(0, wAvg, color, 1);
+    stroke(-r * 0.36, wAvg * 0.52, shade(color, 1.42), 0.55);
+    stroke(-r * 0.62, Math.max(1, wAvg * 0.14), 'rgba(255,236,200,.8)', 0.5);
     ctx.globalAlpha = 1;
   });
 }
 function shadow3(c, rx, rz, alpha) {
-  const y = c[1];
-  poly3([[c[0] - rx, y, c[2] - rz], [c[0] + rx, y, c[2] - rz],
-         [c[0] + rx, y, c[2] + rz], [c[0] - rx, y, c[2] + rz]],
-        '#000000', alpha == null ? 0.28 : alpha);
+  // soft radial contact shadow (no hard polygon edges)
+  const p = project(c); if (!p) return;
+  const a = alpha == null ? 0.3 : alpha;
+  push(p.d + 0.35, () => {
+    const ex = Math.max(2, rx * p.s * 1.25);
+    const ey = Math.max(1.2, ex * clamp(0.16 + rz * 0.05, 0.18, 0.42));
+    ctx.save();
+    ctx.translate(p.x, p.y); ctx.scale(1, ey / ex);
+    const g = ctx.createRadialGradient(0, 0, ex * 0.08, 0, 0, ex);
+    g.addColorStop(0, `rgba(2,4,10,${a})`);
+    g.addColorStop(0.62, `rgba(2,4,10,${a * 0.55})`);
+    g.addColorStop(1, 'rgba(2,4,10,0)');
+    ctx.beginPath(); ctx.arc(0, 0, ex, 0, Math.PI * 2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+  });
 }
 function box3(c, sx, sy, sz, yaw, color, topColor) {
   const cos = Math.cos(yaw || 0), sin = Math.sin(yaw || 0);
   const corner = (x, y, z) => [c[0] + x * cos + z * sin, c[1] + y, c[2] - x * sin + z * cos];
   const hx = sx / 2, hy = sy / 2, hz = sz / 2;
   const faces = [
-    { pts: [[-hx, hy, -hz], [hx, hy, -hz], [hx, hy, hz], [-hx, hy, hz]], f: 1.12, col: topColor },
-    { pts: [[-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz]], f: 0.92 },
-    { pts: [[hx, -hy, -hz], [hx, -hy, hz], [hx, hy, hz], [hx, hy, -hz]], f: 0.72 },
-    { pts: [[-hx, -hy, -hz], [-hx, -hy, hz], [-hx, hy, hz], [-hx, hy, -hz]], f: 0.8 },
-    { pts: [[-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz]], f: 0.6 },
+    { pts: [[-hx, hy, -hz], [hx, hy, -hz], [hx, hy, hz], [-hx, hy, hz]], f: 1.16, col: topColor },
+    { pts: [[-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz]], f: 0.94 },
+    { pts: [[hx, -hy, -hz], [hx, -hy, hz], [hx, hy, hz], [hx, hy, -hz]], f: 0.7 },
+    { pts: [[-hx, -hy, -hz], [-hx, -hy, hz], [-hx, hy, hz], [-hx, hy, -hz]], f: 0.82 },
+    { pts: [[-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz]], f: 0.58 },
   ];
   for (const face of faces)
-    poly3(face.pts.map(p => corner(...p)), shade(face.col || color, face.f));
+    poly3(face.pts.map(p => corner(...p)), shade(face.col || color, face.f),
+          null, 'rgba(255,240,210,.10)');
+  // polished top edge highlight
+  const e1 = project(corner(-hx, hy, hz)), e2 = project(corner(hx, hy, hz));
+  if (e1 && e2) push((e1.d + e2.d) / 2 - 0.02, () => {
+    ctx.beginPath(); ctx.moveTo(e1.x, e1.y); ctx.lineTo(e2.x, e2.y);
+    ctx.strokeStyle = 'rgba(255,244,214,.45)'; ctx.lineWidth = 1.6; ctx.stroke();
+  });
 }
 
 /* Domino tile with pips. u = width axis, v = height axis, n = face normal.
@@ -428,58 +474,118 @@ function tile3(c, w, h, t, u, v, va, vb, opts) {
   ];
   const hw = w / 2, hh = h / 2, ht = t / 2;
   const body = opts.back ? '#26304d' : '#f5efe0';
-  // sides + back
-  poly3([P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, hh, -ht), P(-hw, hh, -ht)], shade(body, 0.55));
-  poly3([P(-hw, -hh, ht), P(-hw, -hh, -ht), P(-hw, hh, -ht), P(-hw, hh, ht)], shade(body, 0.75));
-  poly3([P(hw, -hh, -ht), P(hw, -hh, ht), P(hw, hh, ht), P(hw, hh, -ht)], shade(body, 0.68));
-  poly3([P(-hw, hh, ht), P(hw, hh, ht), P(hw, hh, -ht), P(-hw, hh, -ht)], shade(body, 0.95));
-  poly3([P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, -hh, ht), P(-hw, -hh, ht)], shade(body, 0.6));
-  // face
+  // polished sides with warm/cool falloff
+  poly3([P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, hh, -ht), P(-hw, hh, -ht)], shade(body, 0.5));
+  poly3([P(-hw, -hh, ht), P(-hw, -hh, -ht), P(-hw, hh, -ht), P(-hw, hh, ht)], shade(body, 0.78));
+  poly3([P(hw, -hh, -ht), P(hw, -hh, ht), P(hw, hh, ht), P(hw, hh, -ht)], shade(body, 0.64));
+  poly3([P(-hw, hh, ht), P(hw, hh, ht), P(hw, hh, -ht), P(-hw, hh, -ht)], shade(body, 1.02));
+  poly3([P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, -hh, ht), P(-hw, -hh, ht)], shade(body, 0.56));
   const facePts = [P(-hw, -hh, ht), P(hw, -hh, ht), P(hw, hh, ht), P(-hw, hh, ht)];
   const pr = facePts.map(project);
   if (pr.some(p => !p)) return null;
   const d = pr.reduce((s, p) => s + p.d, 0) / 4 - 0.01;
   const glow = opts.glow, selected = opts.selected;
   push(d, () => {
-    ctx.beginPath();
-    pr.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-    ctx.closePath();
-    const g = ctx.createLinearGradient(pr[0].x, pr[0].y, pr[2].x, pr[2].y);
-    if (opts.back) { g.addColorStop(0, '#33406b'); g.addColorStop(1, '#1d2745'); }
-    else { g.addColorStop(0, '#fffdf4'); g.addColorStop(1, '#e9dfc8'); }
-    ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = selected ? 4 : 2;
-    ctx.strokeStyle = selected ? '#ffd94d' : glow ? '#57d98d' : 'rgba(90,70,40,.55)';
-    ctx.stroke();
+    // rounded-corner face path (screen space, following the perspective quad)
     const at = (du, dv) => {
       const fx = (du + hw) / w, fy = (dv + hh) / h;
       const top = { x: lerp(pr[3].x, pr[2].x, fx), y: lerp(pr[3].y, pr[2].y, fx) };
       const bot = { x: lerp(pr[0].x, pr[1].x, fx), y: lerp(pr[0].y, pr[1].y, fx) };
       return { x: lerp(bot.x, top.x, fy), y: lerp(bot.y, top.y, fy) };
     };
+    const rFrac = 0.13;
+    const cornerPath = inset => {
+      const x0 = -hw + inset, x1 = hw - inset, y0 = -hh + inset, y1 = hh - inset;
+      const r = Math.min(w, h) * rFrac;
+      const pts = [
+        [x0 + r, y0], [x1 - r, y0], [x1, y0 + r], [x1, y1 - r],
+        [x1 - r, y1], [x0 + r, y1], [x0, y1 - r], [x0, y0 + r],
+      ].map(([du, dv]) => at(du, dv));
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[1].x, pts[1].y);
+      ctx.quadraticCurveTo(at(x1, y0).x, at(x1, y0).y, pts[2].x, pts[2].y);
+      ctx.lineTo(pts[3].x, pts[3].y);
+      ctx.quadraticCurveTo(at(x1, y1).x, at(x1, y1).y, pts[4].x, pts[4].y);
+      ctx.lineTo(pts[5].x, pts[5].y);
+      ctx.quadraticCurveTo(at(x0, y1).x, at(x0, y1).y, pts[6].x, pts[6].y);
+      ctx.lineTo(pts[7].x, pts[7].y);
+      ctx.quadraticCurveTo(at(x0, y0).x, at(x0, y0).y, pts[0].x, pts[0].y);
+      ctx.closePath();
+    };
+    if (glow || selected) {
+      ctx.save();
+      ctx.shadowColor = selected ? 'rgba(255,217,77,.95)' : 'rgba(87,217,141,.85)';
+      ctx.shadowBlur = selected ? 26 : 16;
+    }
+    cornerPath(0);
+    const g = ctx.createLinearGradient(pr[3].x, pr[3].y, pr[1].x, pr[1].y);
     if (opts.back) {
-      const c0 = at(0, 0), r = Math.min(w, h) * pr[0].s * 0.16;
+      g.addColorStop(0, '#3d4c7d'); g.addColorStop(0.45, '#2b3760');
+      g.addColorStop(1, '#18223f');
+    } else {
+      g.addColorStop(0, '#fffef8'); g.addColorStop(0.42, '#f7efdb');
+      g.addColorStop(0.78, '#e9dcbf'); g.addColorStop(1, '#dcc9a2');
+    }
+    ctx.fillStyle = g; ctx.fill();
+    if (glow || selected) ctx.restore();
+    ctx.lineWidth = selected ? 4 : 2;
+    ctx.strokeStyle = selected ? '#ffd94d' : glow ? '#57d98d' : 'rgba(96,72,38,.6)';
+    cornerPath(0); ctx.stroke();
+    // inner bevel
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = opts.back ? 'rgba(255,217,77,.35)' : 'rgba(255,255,255,.75)';
+    cornerPath(Math.min(w, h) * 0.055); ctx.stroke();
+    // gloss sweep across the polished face
+    ctx.save(); cornerPath(0); ctx.clip();
+    const gloss = ctx.createLinearGradient(pr[3].x, pr[3].y, pr[1].x, pr[1].y);
+    gloss.addColorStop(0, 'rgba(255,255,255,.34)');
+    gloss.addColorStop(0.32, 'rgba(255,255,255,.05)');
+    gloss.addColorStop(0.55, 'rgba(255,255,255,0)');
+    gloss.addColorStop(1, 'rgba(70,45,10,.13)');
+    ctx.fillStyle = gloss;
+    ctx.fillRect(Math.min(...pr.map(p => p.x)) - 4, Math.min(...pr.map(p => p.y)) - 4,
+                 Math.abs(pr[1].x - pr[0].x) + Math.abs(pr[3].x - pr[0].x) + 8,
+                 Math.abs(pr[3].y - pr[0].y) + Math.abs(pr[1].y - pr[0].y) + 8);
+    ctx.restore();
+    if (opts.back) {
+      const c0 = at(0, 0), r = Math.min(w, h) * pr[0].s * 0.17;
+      // engraved diamond + medallion on the back
+      ctx.beginPath();
+      const dia = [at(0, hh * 0.72), at(hw * 0.62, 0), at(0, -hh * 0.72), at(-hw * 0.62, 0)];
+      dia.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(255,217,77,.4)'; ctx.lineWidth = 1.6; ctx.stroke();
+      const mg = ctx.createRadialGradient(c0.x - r * 0.3, c0.y - r * 0.3, r * 0.1, c0.x, c0.y, r);
+      mg.addColorStop(0, '#ffe9a3'); mg.addColorStop(1, '#a8730a');
       ctx.beginPath(); ctx.arc(c0.x, c0.y, r, 0, Math.PI * 2);
-      ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.beginPath(); ctx.arc(c0.x, c0.y, r * 0.35, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffd94d'; ctx.fill();
+      ctx.fillStyle = mg; ctx.fill();
+      ctx.beginPath(); ctx.arc(c0.x, c0.y, r * 0.38, 0, Math.PI * 2);
+      ctx.fillStyle = '#26304d'; ctx.fill();
       return;
     }
-    // divider + center pin
-    const dTop = at(0, hh * 0.92), dBot = at(0, -hh * 0.92);
+    // engraved divider + brass center pin
+    const dTop = at(0, hh * 0.9), dBot = at(0, -hh * 0.9);
+    ctx.beginPath(); ctx.moveTo(dTop.x + 1.2, dTop.y); ctx.lineTo(dBot.x + 1.2, dBot.y);
+    ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(dTop.x, dTop.y); ctx.lineTo(dBot.x, dBot.y);
-    ctx.strokeStyle = 'rgba(90,70,40,.6)'; ctx.lineWidth = 2; ctx.stroke();
-    const pin = at(0, 0);
-    ctx.beginPath(); ctx.arc(pin.x, pin.y, Math.max(2, h * pr[0].s * 0.035), 0, Math.PI * 2);
-    ctx.fillStyle = '#c9a227'; ctx.fill();
-    const pipR = Math.max(2.2, Math.min(w, h) * pr[0].s * 0.085);
+    ctx.strokeStyle = 'rgba(96,72,38,.65)'; ctx.lineWidth = 2.2; ctx.stroke();
+    const pin = at(0, 0), pinR = Math.max(2.2, h * pr[0].s * 0.038);
+    const pg2 = ctx.createRadialGradient(pin.x - pinR * 0.35, pin.y - pinR * 0.35, pinR * 0.1, pin.x, pin.y, pinR);
+    pg2.addColorStop(0, '#fff3c4'); pg2.addColorStop(1, '#9a7414');
+    ctx.beginPath(); ctx.arc(pin.x, pin.y, pinR, 0, Math.PI * 2);
+    ctx.fillStyle = pg2; ctx.fill();
+    const pipR = Math.max(2.2, Math.min(w, h) * pr[0].s * 0.088);
     const drawHalf = (val, centerDu) => {
       for (const [px, py] of PIP_POS[val]) {
         const q = at(centerDu + px * hw * 0.42, py * hh * 0.58);
-        const pg = ctx.createRadialGradient(q.x - pipR * 0.3, q.y - pipR * 0.3, pipR * 0.1, q.x, q.y, pipR);
-        pg.addColorStop(0, '#4a4a55'); pg.addColorStop(1, '#101016');
+        // recessed pip: dark well + inner shading + tiny top highlight
+        const pg = ctx.createRadialGradient(q.x + pipR * 0.25, q.y + pipR * 0.3, pipR * 0.12, q.x, q.y, pipR);
+        pg.addColorStop(0, '#050508'); pg.addColorStop(0.72, '#17171f'); pg.addColorStop(1, '#3d3d48');
         ctx.beginPath(); ctx.arc(q.x, q.y, pipR, 0, Math.PI * 2);
         ctx.fillStyle = pg; ctx.fill();
+        ctx.beginPath(); ctx.arc(q.x, q.y, pipR, Math.PI * 1.05, Math.PI * 1.75);
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.1; ctx.stroke();
       }
     };
     drawHalf(va, -hw / 2);
@@ -494,10 +600,13 @@ function theme() { return THEMES[L.CHAPTERS[G.chapter - 1].theme]; }
 
 function drawRoom() {
   const th = theme();
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, th.wall); g.addColorStop(0.62, th.wall2); g.addColorStop(1, '#0b0e1a');
+  const lowQ = save.settings.quality === 'low';
+  // cinematic backdrop: warm center glow falling to deep blue-black edges
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.34, H * 0.08, W * 0.5, H * 0.55, H * 0.95);
+  g.addColorStop(0, shade(th.wall, 1.35));
+  g.addColorStop(0.5, th.wall);
+  g.addColorStop(1, '#070912');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // wall panels + window glow + poster silhouettes (background, no queue)
   const panel = (x, y, w, h, col, a) => {
     const pts = [[x, y, -9.5], [x + w, y, -9.5], [x + w, y + h, -9.5], [x, y + h, -9.5]].map(project);
     if (pts.some(p => !p)) return;
@@ -505,59 +614,198 @@ function drawRoom() {
     pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
     ctx.closePath(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1;
   };
-  panel(-11, -4, 22, 13, th.wall2, 0.55);
-  panel(-8.6, 2.2, 3.4, 4.6, '#0e1526', 0.9);
-  panel(-8.3, 2.5, 2.8, 4.0, '#9fc7e8', 0.28);
-  panel(5.4, 2.6, 3.0, 3.8, '#0e1526', 0.9);
-  panel(5.65, 2.85, 2.5, 3.3, th.accent, 0.16);
-  // floor
-  poly3([[-13, -3.9, 7], [13, -3.9, 7], [13, -3.9, -9.5], [-13, -3.9, -9.5]], '#141828');
-  poly3([[-13, -3.88, 7], [13, -3.88, 7], [13, -3.88, 1.8], [-13, -3.88, 1.8]], '#1a2036', 0.8);
-  // hanging lamp + light cone
-  capsule3([0, 8.6, -2.4], [0, 6.4, -2.4], 0.035, '#0c0e18');
-  sphere3([0, 6.15, -2.4], 0.85, th.lamp, 0.55);
-  sphere3([0, 6.0, -2.4], 0.4, '#fffbe8', 0.6);
-  const cone = [[-0.7, 6.1, -2.4], [0.7, 6.1, -2.4], [5.6, 0.1, -2.4], [-5.6, 0.1, -2.4]].map(project);
+  const line3 = (a, b, style, width, alpha) => {
+    const pa = project(a), pb = project(b);
+    if (!pa || !pb) return;
+    ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y);
+    ctx.strokeStyle = style; ctx.lineWidth = width || 1.5;
+    ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.stroke(); ctx.globalAlpha = 1;
+  };
+  panel(-11, -4, 22, 13, th.wall2, 0.5);
+  // wainscot molding + baseboard
+  panel(-11, -3.9, 22, 1.5, shade(th.wood, 0.55), 0.85);
+  line3([-11, -2.4, -9.45], [11, -2.4, -9.45], 'rgba(255,226,170,.35)', 2.5);
+  line3([-11, -3.85, -9.45], [11, -3.85, -9.45], 'rgba(0,0,0,.5)', 3);
+  for (let i = -4; i <= 4; i++)
+    line3([i * 2.4, -3.85, -9.45], [i * 2.4, -2.45, -9.45], 'rgba(0,0,0,.28)', 1.4);
+  // window with night sky, moon, stars and curtains (left)
+  panel(-8.7, 2.1, 3.6, 4.8, '#0a0f1e', 0.95);
+  panel(-8.4, 2.4, 3.0, 4.2, '#16294d', 0.95);
+  panel(-8.4, 5.2, 3.0, 1.4, '#7fb2dd', 0.35);
+  line3([-6.9, 2.4, -9.45], [-6.9, 6.6, -9.45], 'rgba(10,14,26,.9)', 5);
+  line3([-8.4, 4.5, -9.45], [-5.4, 4.5, -9.45], 'rgba(10,14,26,.9)', 5);
+  if (!lowQ) for (let i = 0; i < 22; i++) {
+    const sx = -8.25 + ((i * 1.618) % 2.7), sy = 2.7 + ((i * 2.39) % 3.6);
+    const p = project([sx, sy, -9.45]);
+    if (p) {
+      ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(G.time * 1.4 + i * 2.1));
+      ctx.fillStyle = '#fff8dd';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+  sphere3([-7.85, 5.9, -9.35], 0.34, '#f4ecd2', 1);
+  panel(-8.85, 2.0, 0.55, 5.0, shade(th.felt, 0.8), 0.92);
+  panel(-5.5, 2.0, 0.55, 5.0, shade(th.felt, 0.8), 0.92);
+  capsule3([-9.0, 7.05, -9.3], [-4.8, 7.05, -9.3], 0.06, '#c9a227');
+  // framed poster: domino + snitch silhouette (right)
+  panel(5.3, 2.5, 3.2, 4.0, '#0a0f1e', 0.95);
+  panel(5.55, 2.75, 2.7, 3.5, shade(th.felt, 0.75), 0.95);
+  panel(6.15, 4.55, 1.5, 0.95, '#f5efe0', 0.95);
+  for (const [dx, dy] of [[6.45, 5.05], [6.45, 4.8], [7.3, 5.05], [7.3, 4.8], [7.3, 4.92]])
+    sphere3([dx, dy, -9.35], 0.09, '#17171f', 1);
+  sphere3([6.9, 3.75, -9.35], 0.34, '#17171f', 1.05);
+  capsule3([6.9, 3.45, -9.35], [6.9, 2.95, -9.35], 0.09, '#17171f');
+  // floor: polished wood planks + rug + lamp reflection pool
+  poly3([[-13, -3.9, 7], [13, -3.9, 7], [13, -3.9, -9.5], [-13, -3.9, -9.5]], '#171225');
+  if (!lowQ) {
+    for (let i = -6; i <= 6; i++)
+      line3([i * 2.1, -3.885, 7], [i * 2.1, -3.885, -9.5], 'rgba(255,210,150,.07)', 1.2);
+    for (let i = 0; i < 7; i++)
+      line3([-13, -3.885, 6 - i * 2.4], [13, -3.885, 6 - i * 2.4], 'rgba(0,0,0,.22)', 1.4);
+  }
+  poly3([[-7.6, -3.87, 3.4], [7.6, -3.87, 3.4], [7.6, -3.87, -7.6], [-7.6, -3.87, -7.6]],
+        shade(th.felt, 0.5), 0.9);
+  poly3([[-7.1, -3.86, 2.9], [7.1, -3.86, 2.9], [7.1, -3.86, -7.1], [-7.1, -3.86, -7.1]],
+        'rgba(255,217,77,.10)');
+  shadow3([0, -3.84, -2.2], 6.8, 4.6, 0.42);
+  // hanging brass lamp: cord, shade, bulb glow, volumetric cone
+  capsule3([0, 8.8, -2.4], [0, 6.75, -2.4], 0.035, '#0c0e18');
+  const shadePts = [[-1.05, 6.05, -2.4], [1.05, 6.05, -2.4], [0.42, 6.85, -2.4], [-0.42, 6.85, -2.4]].map(project);
+  if (!shadePts.some(p => !p)) {
+    ctx.beginPath();
+    shadePts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.closePath();
+    const lg2 = ctx.createLinearGradient(shadePts[3].x, shadePts[3].y, shadePts[0].x, shadePts[0].y);
+    lg2.addColorStop(0, '#8a6420'); lg2.addColorStop(0.5, '#d9a83e'); lg2.addColorStop(1, '#6e4f16');
+    ctx.fillStyle = lg2; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,240,200,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  sphere3([0, 6.02, -2.4], 0.42, th.lamp, 0.72);
+  const bulb = project([0, 6.0, -2.4]);
+  if (bulb) {
+    const bg = ctx.createRadialGradient(bulb.x, bulb.y, 2, bulb.x, bulb.y, 150);
+    bg.addColorStop(0, 'rgba(255,244,205,.5)');
+    bg.addColorStop(1, 'rgba(255,244,205,0)');
+    ctx.beginPath(); ctx.arc(bulb.x, bulb.y, 150, 0, Math.PI * 2);
+    ctx.fillStyle = bg; ctx.fill();
+  }
+  const cone = [[-0.95, 6.05, -2.4], [0.95, 6.05, -2.4], [5.9, 0.1, -2.4], [-5.9, 0.1, -2.4]].map(project);
   if (!cone.some(p => !p)) {
     ctx.beginPath();
     cone.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
     ctx.closePath();
     const lg = ctx.createLinearGradient(0, cone[0].y, 0, cone[2].y);
-    lg.addColorStop(0, 'rgba(255,240,190,.20)'); lg.addColorStop(1, 'rgba(255,240,190,0)');
+    lg.addColorStop(0, 'rgba(255,240,190,.22)'); lg.addColorStop(1, 'rgba(255,240,190,0)');
     ctx.fillStyle = lg; ctx.fill();
   }
-  // dust motes
-  if (save.settings.quality !== 'low') {
-    ctx.fillStyle = 'rgba(255,244,200,.5)';
-    for (let i = 0; i < 26; i++) {
-      const x = Math.sin(i * 37.7 + G.time * 0.12) * 6;
-      const y = 1 + ((i * 1.37 + G.time * 0.14) % 5);
-      const p = project([x, y, -2.4 + Math.cos(i * 21.3) * 2]);
-      if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill(); }
+  // dust motes drifting in the beam
+  if (!lowQ) {
+    for (let i = 0; i < 34; i++) {
+      const x = Math.sin(i * 37.7 + G.time * 0.12) * 5.4;
+      const y = 0.6 + ((i * 1.37 + G.time * 0.16) % 5.2);
+      const p = project([x, y, -2.4 + Math.cos(i * 21.3) * 2.2]);
+      if (p) {
+        ctx.globalAlpha = 0.16 + 0.4 * Math.abs(Math.sin(G.time + i));
+        ctx.fillStyle = '#fff2c8';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
     }
   }
 }
 
 function drawTable() {
   const th = theme();
-  shadow3([0, -3.86, -2.2], 6.4, 4.4, 0.4);
-  for (const [x, z] of [[-5.0, 0.9], [5.0, 0.9], [-5.0, -5.3], [5.0, -5.3]])
-    box3([x, -2.0, z], 0.55, 3.8, 0.55, 0, shade(th.wood, 0.7));
-  box3([0, -0.28, -2.2], 11.2, 0.56, 7.6, 0, th.wood, shade(th.wood, 1.15));
-  box3([0, 0.02, -2.2], 10.4, 0.14, 6.7, 0, th.felt, th.felt);
-  // felt inlay ring
+  const lowQ = save.settings.quality === 'low';
+  shadow3([0, -3.84, -2.2], 6.6, 4.5, 0.45);
+  // tapered legs with brass feet
+  for (const [x, z] of [[-5.0, 0.9], [5.0, 0.9], [-5.0, -5.3], [5.0, -5.3]]) {
+    box3([x, -2.0, z], 0.55, 3.8, 0.55, 0, shade(th.wood, 0.66));
+    box3([x, -3.78, z], 0.72, 0.22, 0.72, 0, '#a8841f');
+    box3([x, -0.62, z], 0.68, 0.3, 0.68, 0, shade(th.wood, 0.85));
+  }
+  // apron + polished wooden rim
+  box3([0, -0.62, -2.2], 10.6, 0.5, 7.0, 0, shade(th.wood, 0.8));
+  box3([0, -0.28, -2.2], 11.2, 0.56, 7.6, 0, th.wood, shade(th.wood, 1.22));
+  // wood grain on the rim (front + sides)
+  if (!lowQ) {
+    const grain = (a, b, alpha) => {
+      const pa = project(a), pb = project(b);
+      if (!pa || !pb) return;
+      push((pa.d + pb.d) / 2 - 0.03, () => {
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y);
+        ctx.quadraticCurveTo((pa.x + pb.x) / 2, (pa.y + pb.y) / 2 + 3, pb.x, pb.y);
+        ctx.strokeStyle = `rgba(46,26,8,${alpha})`; ctx.lineWidth = 1.3; ctx.stroke();
+      });
+    };
+    for (let i = 0; i < 5; i++) {
+      const z = 1.28 - i * 0.14;
+      grain([-5.5, 0.02, z], [5.5, 0.02, z], 0.35);
+      grain([-5.5, -0.2 - i * 0.09, 1.62], [5.5, -0.2 - i * 0.09, 1.62], 0.3);
+    }
+    // glossy reflection streaks on the polished rim
+    poly3([[-4.6, 0.015, 1.55], [-1.2, 0.015, 1.55], [-2.4, 0.015, 0.75], [-5.4, 0.015, 0.75]],
+          'rgba(255,246,220,.16)');
+    poly3([[1.6, 0.015, 1.55], [3.4, 0.015, 1.55], [2.6, 0.015, 0.8], [1.0, 0.015, 0.8]],
+          'rgba(255,246,220,.10)');
+  }
+  // brass corner studs
+  for (const [x, z] of [[-5.35, 1.35], [5.35, 1.35], [-5.35, -5.75], [5.35, -5.75]])
+    sphere3([x, 0.04, z], 0.13, '#d9a83e', 0.6);
+  // felt playing surface with inlay, medallion and sheen
+  box3([0, 0.02, -2.2], 10.4, 0.14, 6.7, 0, th.felt, shade(th.felt, 1.08));
   poly3([[-4.8, 0.1, 0.75], [4.8, 0.1, 0.75], [4.8, 0.1, -5.15], [-4.8, 0.1, -5.15]],
-        shade(th.felt, 1.12), 0.55);
-  // boneyard pile (face-down stack) left corner
+        shade(th.felt, 1.14), 0.5);
+  poly3([[-4.8, 0.105, 0.75], [4.8, 0.105, 0.75], [4.8, 0.105, 0.55], [-4.8, 0.105, 0.55]],
+        'rgba(255,217,77,.35)');
+  poly3([[-4.8, 0.105, -4.95], [4.8, 0.105, -4.95], [4.8, 0.105, -5.15], [-4.8, 0.105, -5.15]],
+        'rgba(255,217,77,.35)');
+  // center medallion under the chain
+  const med = project([0, 0.11, -2.2]);
+  if (med) push(med.d + 0.2, () => {
+    ctx.save(); ctx.translate(med.x, med.y); ctx.scale(1, 0.34);
+    ctx.beginPath(); ctx.arc(0, 0, 2.1 * med.s, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,217,77,.28)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 1.72 * med.s, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,217,77,.16)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+  });
+  if (!lowQ) {
+    // felt speckle texture (deterministic)
+    const speck = [];
+    for (let i = 0; i < 130; i++) {
+      const x = -5 + ((i * 2.399963) % 10);
+      const z = 1.0 - ((i * 1.618034) % 6.2);
+      const p = project([x, 0.11, z]);
+      if (p) speck.push(p);
+    }
+    push(30, () => {
+      for (const p of speck) {
+        ctx.globalAlpha = 0.1;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    });
+    // soft light pool reflection on the felt
+    poly3([[-3.6, 0.108, 0.6], [0.8, 0.108, 0.6], [-1.4, 0.108, -3.4], [-4.7, 0.108, -3.4]],
+          'rgba(255,244,205,.07)');
+  }
+  // boneyard pile (face-down stack) left corner + soft shadow
+  shadow3([-4.35, 0.12, -4.55], 0.75, 0.5, 0.35);
   const pile = G.state ? G.state.boneyard.length : 14;
   const layers = Math.min(4, Math.ceil(pile / 4));
   for (let i = 0; i < layers; i++)
     tile3([-4.35 + (i % 2) * 0.1, 0.22 + i * 0.13, -4.55], 1.15, 0.6, 0.14,
           [1, 0, 0], [0, 0, -1], 0, 0, { back: true });
-  // score coins bowl right corner
-  sphere3([4.45, 0.22, -4.6], 0.5, '#c9a227', 0.45);
-  sphere3([4.3, 0.38, -4.6], 0.2, '#ffd94d', 0.5);
-  sphere3([4.62, 0.38, -4.5], 0.18, '#ffd94d', 0.5);
+  // brass coin bowl right corner
+  shadow3([4.45, 0.12, -4.6], 0.62, 0.45, 0.35);
+  sphere3([4.45, 0.2, -4.6], 0.52, '#a8841f', 0.42);
+  sphere3([4.45, 0.3, -4.6], 0.44, '#d9a83e', 0.4);
+  sphere3([4.28, 0.42, -4.62], 0.2, '#ffd94d', 0.45);
+  sphere3([4.64, 0.42, -4.5], 0.18, '#ffe9a3', 0.45);
+  sphere3([4.46, 0.5, -4.72], 0.16, '#ffd94d', 0.45);
 }
 
 /* Board chain layout: serpentine rows on the table. */
@@ -605,33 +853,50 @@ function drawChain() {
   }
 }
 
-const SKIN = '#f0bd93', SKIN_D = '#d69c72';
+const SKIN = '#f0bd93', SKIN_D = '#d69c72', SKIN_L = '#f7d3ae';
+function finger3(base, mid, tip, r) {
+  capsule3(base, mid, r, SKIN);
+  capsule3(mid, tip, r * 0.88, SKIN);
+  sphere3(mid, r * 1.02, SKIN_L, 0.92);            // knuckle
+  sphere3(tip, r * 0.92, SKIN_L, 0.95);            // fingertip pad
+  // glossy nail
+  sphere3([tip[0], tip[1] + r * 0.28, tip[2] + r * 0.72], r * 0.52, '#f6ddcb', 0.62);
+}
 function drawHand(side, cx, cy, cz, grip) {
-  // side: -1 left, +1 right. Palm + 4 fingers curling up + thumb + forearm/sleeve.
+  // side: -1 left, +1 right. Natural hand: forearm, wrist, palm mounds,
+  // four 3-segment fingers with knuckles/nails, thumb pressing the tiles.
   const s = side;
-  capsule3([cx + s * 1.7, cy - 2.3, cz + 0.5], [cx + s * 0.55, cy - 0.75, cz + 0.25], 0.42, '#3d5291');
-  capsule3([cx + s * 0.62, cy - 0.95, cz + 0.28], [cx + s * 0.3, cy - 0.45, cz + 0.2], 0.44, SKIN_D);
-  sphere3([cx, cy - 0.28, cz + 0.12], 0.78, SKIN, 0.82);
-  sphere3([cx - s * 0.34, cy - 0.5, cz + 0.34], 0.5, SKIN, 0.8);
-  const fingerLen = [0.58, 0.7, 0.66, 0.5];
+  // sleeve with cuff folds
+  capsule3([cx + s * 1.85, cy - 2.5, cz + 0.55], [cx + s * 0.78, cy - 1.05, cz + 0.3], 0.46, '#33477c');
+  capsule3([cx + s * 0.95, cy - 1.28, cz + 0.34], [cx + s * 0.66, cy - 0.88, cz + 0.28], 0.5, '#3d5291');
+  capsule3([cx + s * 0.72, cy - 0.98, cz + 0.3], [cx + s * 0.52, cy - 0.72, cz + 0.26], 0.47, '#e8ecf4');
+  // wrist + palm (layered mounds, not one ball)
+  capsule3([cx + s * 0.55, cy - 0.85, cz + 0.26], [cx + s * 0.22, cy - 0.42, cz + 0.18], 0.4, SKIN_D);
+  sphere3([cx, cy - 0.3, cz + 0.1], 0.8, SKIN, 0.8);
+  sphere3([cx - s * 0.36, cy - 0.52, cz + 0.34], 0.52, SKIN_L, 0.78);   // thumb mound
+  sphere3([cx + s * 0.38, cy - 0.55, cz + 0.3], 0.46, SKIN, 0.78);      // outer mound
+  sphere3([cx, cy + 0.08, cz + 0.2], 0.62, SKIN_L, 0.72);               // finger base pad
+  const fingerLen = [0.6, 0.74, 0.7, 0.52];
+  const fingerR = [0.185, 0.195, 0.185, 0.16];
   for (let i = 0; i < 4; i++) {
-    const fx = cx + s * (0.52 - i * 0.34) * (s > 0 ? 1 : 1);
-    const bx = cx + (i - 1.5) * 0.36;
+    const bx = cx + (i - 1.5) * 0.37;
+    const spreadX = (i - 1.5) * 0.05;
     const bend = grip * 0.55;
-    const knuckle = [bx, cy + 0.28 + fingerLen[i] * 0.42, cz + 0.22];
-    const tip = [bx + s * 0.05, cy + 0.28 + fingerLen[i] * (0.42 + 0.5 * (1 - bend * 0.4)), cz + 0.22 - bend * 0.5];
-    capsule3([bx, cy + 0.05, cz + 0.22], knuckle, 0.19, SKIN);
-    capsule3(knuckle, tip, 0.17, SKIN);
-    sphere3(tip, 0.175, SKIN, 1);
-    sphere3([tip[0], tip[1] - 0.03, tip[2] + 0.1], 0.085, '#f3d9c8', 0.75);
+    const base = [bx, cy + 0.08, cz + 0.24];
+    const knuckle = [bx + spreadX, cy + 0.3 + fingerLen[i] * 0.4, cz + 0.26];
+    const mid = [bx + spreadX * 1.6, cy + 0.3 + fingerLen[i] * (0.4 + 0.34 * (1 - bend * 0.35)),
+                 cz + 0.26 - bend * 0.34];
+    const tip = [bx + spreadX * 1.9, cy + 0.3 + fingerLen[i] * (0.74 + 0.3 * (1 - bend * 0.5)),
+                 cz + 0.24 - bend * 0.62];
+    capsule3(base, knuckle, fingerR[i], SKIN);
+    finger3(knuckle, mid, tip, fingerR[i] * 0.92);
   }
-  // thumb on the inner side, pressing the tiles
-  const tb = [cx - s * 0.68, cy - 0.35, cz + 0.42];
-  const tm = [cx - s * 0.95, cy + 0.25, cz + 0.55];
-  const tt = [cx - s * 0.82, cy + 0.85, cz + 0.42];
-  capsule3(tb, tm, 0.19, SKIN);
-  capsule3(tm, tt, 0.165, SKIN);
-  sphere3(tt, 0.16, SKIN, 1);
+  // thumb: three segments on the inner side, pressing the tile fan
+  const tb = [cx - s * 0.62, cy - 0.42, cz + 0.44];
+  const tm = [cx - s * 0.98, cy + 0.18, cz + 0.58];
+  const tt = [cx - s * 0.86, cy + 0.82, cz + 0.44];
+  capsule3(tb, tm, 0.21, SKIN);
+  finger3(tm, [cx - s * 0.96, cy + 0.52, cz + 0.56], tt, 0.175);
 }
 
 function handTilePositions(count) {
@@ -680,60 +945,115 @@ function drawPlayerHand() {
 function drawRival() {
   const th = theme();
   const bob = Math.sin(G.time * 1.6) * 0.05;
+  const breathe = Math.sin(G.time * 1.6) * 0.02;
   const mood = G.rivalMood;
-  // body (hooded rival) + head + cap
-  sphere3([0, 0.75 + bob, -6.9], 1.45, '#2b3350', 1.05);
-  sphere3([0, 2.35 + bob, -6.8], 0.95, '#e8b08a', 1.02);
-  sphere3([0, 2.88 + bob, -6.85], 0.98, '#1d2745', 0.62);          // cap dome
-  box3([0, 2.72 + bob, -6.0], 1.3, 0.1, 0.75, 0, '#1d2745');      // cap brim
-  sphere3([0, 3.42 + bob, -6.85], 0.19, th.accent, 1);              // cap button
-  // eyes: look toward the player's hand / sideways when thinking
-  const lookX = mood === 'think' ? Math.sin(G.time * 2.2) * 0.1 : 0;
-  const eyeY = 2.44 + bob, eyeZ = -5.95;
+  const blink = (G.time % 3.7) > 3.58 ? 0.12 : 1;
+  // chair back behind him
+  box3([0, 0.6, -7.75], 2.9, 3.4, 0.35, 0, shade(th.wood, 0.55));
+  sphere3([0, 2.35, -7.7], 1.35, shade(th.wood, 0.7), 0.5);
+  // torso: hoodie with shoulders, chest, zipper, pocket, drawstrings
+  sphere3([0, 0.55 + bob, -6.95], 1.5 + breathe, '#2b3350', 1.02);
+  sphere3([-1.05, 1.15 + bob, -6.85], 0.62, '#323c5e', 0.95);
+  sphere3([1.05, 1.15 + bob, -6.85], 0.62, '#323c5e', 0.95);
+  sphere3([0, 1.05 + bob, -6.55], 1.05, '#36426a', 0.92);
+  capsule3([0, 1.62 + bob, -5.78], [0, 0.15 + bob, -5.95], 0.045, '#171d33');
+  capsule3([-0.16, 1.58 + bob, -5.8], [-0.24, 1.05 + bob, -5.72], 0.035, '#e8ecf4');
+  capsule3([0.16, 1.58 + bob, -5.8], [0.24, 1.05 + bob, -5.72], 0.035, '#e8ecf4');
+  sphere3([-0.24, 1.0 + bob, -5.7], 0.06, '#ffd94d', 1);
+  sphere3([0.24, 1.0 + bob, -5.7], 0.06, '#ffd94d', 1);
+  box3([0, 0.05 + bob, -5.92], 1.25, 0.55, 0.18, 0, '#232b47');
+  // neck + ears + head with jaw/cheeks (organic, not a plain ball)
+  capsule3([0, 1.72 + bob, -6.75], [0, 2.05 + bob, -6.78], 0.34, SKIN_D);
+  sphere3([-0.92, 2.38 + bob, -6.8], 0.2, SKIN, 1.15);
+  sphere3([0.92, 2.38 + bob, -6.8], 0.2, SKIN, 1.15);
+  sphere3([0, 2.42 + bob, -6.82], 0.94, '#eeb98f', 1.04);
+  sphere3([0, 2.02 + bob, -6.55], 0.62, '#eeb98f', 0.82);          // jaw/chin
+  sphere3([-0.52, 2.18 + bob, -6.08], 0.3, '#f2c49b', 0.8);        // cheeks
+  sphere3([0.52, 2.18 + bob, -6.08], 0.3, '#f2c49b', 0.8);
+  sphere3([-0.58, 2.1 + bob, -5.98], 0.17, '#e89a7a', 0.7, 0.55);  // blush
+  sphere3([0.58, 2.1 + bob, -5.98], 0.17, '#e89a7a', 0.7, 0.55);
+  // nose with nostril shading
+  sphere3([0, 2.3 + bob, -5.92], 0.17, '#e5a87e', 1.05);
+  sphere3([-0.07, 2.2 + bob, -5.82], 0.045, '#b97a52', 0.8);
+  sphere3([0.07, 2.2 + bob, -5.82], 0.045, '#b97a52', 0.8);
+  // hair tufts escaping under the cap
   for (const s of [-1, 1]) {
-    sphere3([s * 0.3, eyeY, eyeZ], 0.14, '#ffffff', 1.15);
-    sphere3([s * 0.3 + lookX, eyeY - 0.02, eyeZ + 0.1], 0.065, '#14141c', 1);
+    capsule3([s * 0.82, 2.98 + bob, -6.6], [s * 0.9, 2.66 + bob, -6.58], 0.065, '#2e2118');
+    capsule3([s * 0.6, 3.08 + bob, -6.42], [s * 0.7, 2.82 + bob, -6.4], 0.055, '#2e2118');
   }
-  // brows + mouth by mood
-  const browY = mood === 'happy' ? 2.78 : mood === 'shocked' ? 2.84 : 2.74;
+  // cap: paneled dome, stitching, curved brim, button
+  sphere3([0, 2.95 + bob, -6.88], 0.99, '#1d2745', 0.6);
+  sphere3([0, 3.02 + bob, -6.8], 0.9, '#26335c', 0.52);
+  for (const a of [-0.55, 0, 0.55])
+    capsule3([a * 0.4, 3.48 + bob, -6.88], [a, 3.05 + bob, -6.25], 0.028, 'rgba(255,255,255,.35)');
+  box3([0, 2.8 + bob, -5.95], 1.35, 0.09, 0.8, 0, '#16203c');
+  sphere3([0, 2.78 + bob, -5.62], 0.62, '#1d2745', 0.22);
+  sphere3([0, 3.52 + bob, -6.88], 0.18, th.accent, 0.8);
+  // eyes: white, iris, pupil, highlight, eyelid line; gaze by mood
+  const lookX = mood === 'think' ? Math.sin(G.time * 2.2) * 0.1 : 0;
+  const eyeY = 2.52 + bob, eyeZ = -5.98;
+  for (const s of [-1, 1]) {
+    sphere3([s * 0.31, eyeY, eyeZ], 0.15, '#ffffff', 1.18 * blink);
+    if (blink > 0.5) {
+      sphere3([s * 0.31 + lookX, eyeY - 0.01, eyeZ + 0.1], 0.082, '#4a3220', 1.05);
+      sphere3([s * 0.31 + lookX, eyeY - 0.01, eyeZ + 0.15], 0.045, '#0c0c12', 1);
+      sphere3([s * 0.28 + lookX, eyeY + 0.05, eyeZ + 0.18], 0.028, '#ffffff', 1);
+    }
+    capsule3([s * 0.17, eyeY + 0.16, eyeZ + 0.06], [s * 0.46, eyeY + 0.14, eyeZ + 0.03],
+             0.032, '#8a5f3d');
+  }
+  // brows + mouth by mood (teeth when grinning)
+  const browY = mood === 'happy' ? 2.86 : mood === 'shocked' ? 2.92 : 2.82;
   for (const s of [-1, 1])
-    capsule3([s * 0.16, browY + bob + (mood === 'think' ? s * 0.05 : 0), eyeZ + 0.05],
-             [s * 0.46, browY + bob, eyeZ + 0.02], 0.045, '#3a2a1c');
-  const mouthY = 1.98 + bob;
+    capsule3([s * 0.15, browY + bob + (mood === 'think' ? s * 0.06 : 0), eyeZ + 0.07],
+             [s * 0.48, browY + bob - 0.03, eyeZ + 0.04], 0.05, '#3a2a1c');
+  const mouthY = 2.0 + bob;
   if (mood === 'happy') {
-    capsule3([-0.3, mouthY + 0.08, -5.92], [0, mouthY - 0.12, -5.88], 0.055, '#7a3b2e');
-    capsule3([0, mouthY - 0.12, -5.88], [0.3, mouthY + 0.08, -5.92], 0.055, '#7a3b2e');
+    capsule3([-0.32, mouthY + 0.1, -5.95], [0, mouthY - 0.14, -5.9], 0.06, '#7a3b2e');
+    capsule3([0, mouthY - 0.14, -5.9], [0.32, mouthY + 0.1, -5.95], 0.06, '#7a3b2e');
+    box3([0, mouthY - 0.02, -5.9], 0.42, 0.13, 0.06, 0, '#ffffff');
   } else if (mood === 'sad' || mood === 'shocked') {
-    sphere3([0, mouthY, -5.9], mood === 'shocked' ? 0.15 : 0.11, '#7a3b2e', 1.25);
+    sphere3([0, mouthY, -5.92], mood === 'shocked' ? 0.16 : 0.12, '#6e3327', 1.3);
+    if (mood === 'shocked') sphere3([0, mouthY - 0.07, -5.86], 0.08, '#c96a5a', 0.8);
   } else {
-    capsule3([-0.24, mouthY, -5.92], [0.24, mouthY, -5.92], 0.05, '#7a3b2e');
+    capsule3([-0.25, mouthY + 0.02, -5.94], [0.25, mouthY - 0.02, -5.94], 0.052, '#7a3b2e');
   }
-  // arms + hands holding tile backs
+  // arms: sleeves with elbows, hands with fingers wrapping the tile fan
   const cpuCount = G.state ? G.state.cpu.length : 7;
   const spread = Math.max(1.7, (cpuCount - 1) * 0.42 + 0.6);
   for (const s of [-1, 1]) {
-    capsule3([s * 1.05, 0.75 + bob, -6.7], [s * spread, 0.55, -5.75], 0.34, '#2b3350');
-    sphere3([s * spread, 0.52, -5.62], 0.42, SKIN, 0.85);
-    for (let i = 0; i < 3; i++)
-      capsule3([s * spread + (i - 1) * 0.2, 0.62, -5.5],
-               [s * spread + (i - 1) * 0.22, 0.88, -5.66], 0.1, SKIN);
+    const elbow = [s * 1.72, 0.28 + bob * 0.5, -6.35];
+    capsule3([s * 1.05, 1.0 + bob, -6.7], elbow, 0.36, '#2b3350');
+    capsule3(elbow, [s * spread, 0.55, -5.8], 0.3, '#323c5e');
+    sphere3(elbow, 0.34, '#2b3350', 0.95);
+    sphere3([s * spread, 0.52, -5.66], 0.43, SKIN, 0.85);
+    sphere3([s * (spread - 0.18), 0.42, -5.5], 0.3, SKIN_L, 0.8);
+    for (let i = 0; i < 4; i++) {
+      const fx = s * spread + (i - 1.5) * 0.19;
+      finger3([fx, 0.66, -5.52], [fx + (i - 1.5) * 0.02, 0.92, -5.6],
+              [fx + (i - 1.5) * 0.03, 1.08, -5.74], 0.095);
+    }
+    finger3([s * (spread - 0.42), 0.45, -5.5], [s * (spread - 0.5), 0.72, -5.44],
+            [s * (spread - 0.44), 0.95, -5.56], 0.11);
   }
   const spacing = cpuCount <= 7 ? 0.84 : Math.max(0.55, 5.9 / cpuCount);
   const total = (cpuCount - 1) * spacing;
   for (let i = 0; i < cpuCount; i++) {
     const x = -total / 2 + i * spacing;
-    tile3([x, 1.02 + Math.abs(i - (cpuCount - 1) / 2) * -0.02, -5.72],
+    const fan = Math.abs(i - (cpuCount - 1) / 2);
+    shadow3([x, 0.14, -5.55], 0.42, 0.3, 0.28);
+    tile3([x, 1.04 - fan * 0.035 + bob * 0.4, -5.72 + fan * 0.05],
           0.78, 1.35, 0.14, [1, 0, 0], [0, 0.97, 0.24], 0, 0, { back: true });
   }
   // nameplate
-  const np = project([0, 3.95 + bob, -6.8]);
+  const np = project([0, 4.05 + bob, -6.8]);
   if (np) push(np.d, () => {
     ctx.font = `900 ${Math.max(13, 0.34 * np.s)}px system-ui`;
     ctx.textAlign = 'center';
     const w = ctx.measureText('🤖 ' + T().rivalName).width + 26;
     ctx.beginPath();
     ctx.roundRect(np.x - w / 2, np.y - 15, w, 30, 15);
-    ctx.fillStyle = 'rgba(12,14,26,.8)'; ctx.fill();
+    ctx.fillStyle = 'rgba(12,14,26,.82)'; ctx.fill();
     ctx.strokeStyle = theme().accent; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
     ctx.fillText('🤖 ' + T().rivalName, np.x, np.y + 1);
@@ -796,10 +1116,12 @@ function drawSpy(sp) {
     const knee = [(x + foot[0]) / 2 + s * 0.05, (hipY + foot[1]) / 2 + 0.05, (z + foot[2]) / 2];
     capsule3([x + s * 0.07 * h, hipY, z], knee, 0.055 * h, col);
     capsule3(knee, foot, 0.05 * h, col);
-    sphere3(foot, 0.075 * h, colHi, 0.7);
+    sphere3([foot[0] + sp.dirX * 0.05 * h, foot[1], foot[2] + sp.dirZ * 0.05 * h], 0.085 * h, colHi, 0.62);
   }
-  // torso
-  capsule3([x, hipY, z], [sx, shoulderY, z], 0.085 * h, col);
+  // torso with hip/shoulder volume (polished stick, same identity)
+  capsule3([x, hipY, z], [sx, shoulderY, z], 0.09 * h, col);
+  sphere3([x, hipY, z], 0.13 * h, col, 0.85);
+  sphere3([sx, shoulderY, z], 0.14 * h, colHi, 0.8);
   // arms by pose
   const rub = sp.pose === 'rub' ? Math.sin(G.time * 18) * 0.09 : 0;
   const celebrate = sp.pose === 'celebrate' ? Math.sin(G.time * 10) * 0.14 : 0;
@@ -824,8 +1146,9 @@ function drawSpy(sp) {
     capsule3(elbow, hand, 0.045 * h, col);
     sphere3(hand, 0.07 * h, colHi, 1);
   }
-  // head
+  // head (sphere3 adds rim light + specular: black stays readable)
   sphere3([hx, headY, z], 0.27 * h, col, 1.05);
+  sphere3([hx, headY - 0.16 * h, z + 0.05 * h], 0.19 * h, col, 0.8);
   // face (white eyes + mouth), drawn in screen space on the head
   const hp = project([hx, headY, z + 0.2 * h]);
   if (!hp) return;
@@ -834,11 +1157,12 @@ function drawSpy(sp) {
   push(hp.d - 0.05, () => {
     const r = 0.27 * h * hp.s;
     const ex = r * 0.36, ey = -r * 0.12;
-    const eyeW = r * 0.30, eyeH = {
+    const blink = (G.time * 0.9 + sp.id * 1.7) % 3.9 > 3.78 ? 0.15 : 1;
+    const eyeW = r * 0.30, eyeH = blink * ({
       sly: 0.34, squint: 0.2, side: 0.5, laugh: 0.16, closed: 0.08, celebrate: 0.2,
       wide: 0.85, surprise: 0.95, fear: 0.9, despair: 0.7, pain: 0.25,
       defeated: 0.1, pleased: 0.3, curious: 0.65, open: 0.7,
-    }[expr] ?? 0.5;
+    }[expr] ?? 0.5);
     for (const s of [-1, 1]) {
       ctx.beginPath();
       ctx.ellipse(hp.x + s * ex + look * r * 0.14, hp.y + ey, eyeW, Math.max(1.6, eyeW * eyeH * 1.5), 0, 0, Math.PI * 2);
@@ -1046,7 +1370,16 @@ function show(id) { $(id).classList.remove('hidden'); }
 function hide(id) { $(id).classList.add('hidden'); }
 function refreshTexts() {
   const t = T();
+  $('logoTitle').innerHTML = lang === 'en'
+    ? 'SNITCH<br><span class="gold">DOMINO</span> <span class="red">3D</span>'
+    : 'DEDO-DURO<br><span class="gold">DO DOMINÓ</span> <span class="red">3D</span>';
+  document.title = lang === 'en'
+    ? 'SNITCH DOMINO 3D — Play your tiles. Guard your secrets!'
+    : 'DEDO-DURO DO DOMINÓ 3D — Jogue suas pedras. Proteja seus segredos!';
   $('tagline').textContent = t.tagline;
+  $('zoomLabel').textContent = t.zoom;
+  $('zoomBtn').title = t.zoomTitle;
+  if (G.zoomOpen) $('zoomBanner').innerHTML = t.zoomTitle + '<br><small>' + t.zoomHint + '</small>';
   $('playBtn').textContent = t.play;
   $('chaptersBtn').textContent = t.chapters;
   $('howBtn').textContent = t.how;
@@ -1071,7 +1404,7 @@ function refreshHUD() {
   shield.classList.toggle('warn', known > 0);
   $('hudBoneyard').textContent = `🂠 ${t.boneyard} ${G.state.boneyard.length}`;
   const banner = $('turnBanner');
-  if (G.mode === 'match' && !G.state.over) {
+  if (G.mode === 'match' && !G.state.over && !G.zoomOpen) {
     banner.classList.remove('hidden');
     const human = G.state.turn === 'human';
     banner.textContent = human ? t.yourTurn : t.cpuTurn;
@@ -1106,6 +1439,8 @@ function startChapter(n) {
   G.chapter = n;
   G.mode = 'match';
   G.paused = false;
+  G.zoomOpen = false; G.camPrev = null;
+  hide('zoomClose'); hide('zoomBanner');
   G.state = L.deal((Math.random() * 1e9) | 0, save.settings.opening);
   G.knowledge = L.makeKnowledge();
   G.spies = []; G.arrows = []; G.particles = [];
@@ -1499,6 +1834,33 @@ function resolveArrow(a) {
   refreshHUD();
 }
 
+/* ---------------- top-view zoom (pauses the whole game) ----------------- */
+function openZoom() {
+  if (G.mode !== 'match' || G.paused || G.zoomOpen || !G.state || G.state.over) return;
+  G.zoomOpen = true;
+  G.paused = true;                       // snitches, timers, CPU: all frozen
+  G.camPrev = { yaw: G.cam.yaw, pitch: G.cam.pitch, dist: G.cam.dist,
+                tx: G.cam.tx, ty: G.cam.ty, tz: G.cam.tz };
+  G.camTarget = { yaw: 0, pitch: 1.04, dist: 12.7, tx: 0, ty: -0.3, tz: -2.55 };
+  hide('fireBtn'); hide('crosshair'); hide('actionBar'); hide('turnBanner');
+  $('zoomBanner').innerHTML = T().zoomTitle + '<br><small>' + T().zoomHint + '</small>';
+  show('zoomBanner'); show('zoomClose');
+  SFX.select();
+}
+function closeZoom() {
+  if (!G.zoomOpen) return;
+  G.zoomOpen = false;
+  G.paused = false;                      // resumes exactly where it stopped
+  if (G.camPrev) G.camTarget = G.camPrev;
+  G.camPrev = null;
+  hide('zoomClose'); hide('zoomBanner');
+  if (G.mode === 'match' && G.state && !G.state.over) {
+    show('fireBtn'); show('crosshair');
+  }
+  SFX.select();
+  refreshHUD();
+}
+
 /* ---------------- panels & screens -------------------------------------- */
 function showPanel(title, bodyHTML, buttons) {
   $('panelTitle').textContent = title;
@@ -1515,7 +1877,8 @@ function showPanel(title, bodyHTML, buttons) {
   hide('menu'); hide('chapters'); show('panelScreen');
 }
 function goMenu() {
-  G.mode = 'menu'; G.paused = false;
+  G.mode = 'menu'; G.paused = false; G.zoomOpen = false; G.camPrev = null;
+  hide('zoomClose'); hide('zoomBanner');
   hide('hud'); hide('fireBtn'); hide('crosshair'); hide('actionBar');
   hide('turnBanner'); hide('panelScreen'); hide('chapters');
   show('menu');
@@ -1599,6 +1962,7 @@ function openSettings() {
   };
 }
 function openPause() {
+  if (G.zoomOpen) return;
   G.paused = true;
   showPanel(T().pause, '',
     [
@@ -1650,6 +2014,7 @@ cv.addEventListener('pointermove', e => {
 cv.addEventListener('pointerdown', e => {
   audio();
   setAim(e.clientX, e.clientY);
+  if (G.zoomOpen) return;
   if (e.button === 2 || e.ctrlKey) {
     orbitDrag = { x: e.clientX, y: e.clientY, yaw: G.cam.yaw, pitch: G.cam.pitch };
     return;
@@ -1665,10 +2030,12 @@ cv.addEventListener('pointerdown', e => {
 addEventListener('pointerup', () => { orbitDrag = null; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => {
+  if (G.zoomOpen) return;
   G.cam.dist = clamp(G.cam.dist + Math.sign(e.deltaY) * 1.2, 14, 27);
 }, { passive: true });
 let pinchD = 0;
 cv.addEventListener('touchmove', e => {
+  if (G.zoomOpen) return;
   if (e.touches.length === 2) {
     const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
                          e.touches[0].clientY - e.touches[1].clientY);
@@ -1699,7 +2066,9 @@ function tapTile(tile) {
 $('fireBtn').addEventListener('pointerdown', e => {
   e.preventDefault(); audio(); shoot(G.aim.x, G.aim.y);
 });
-$('pauseBtn').onclick = () => { if (G.mode === 'match') openPause(); };
+$('pauseBtn').onclick = () => { if (G.mode === 'match' && !G.zoomOpen) openPause(); };
+$('zoomBtn').onclick = () => { audio(); openZoom(); };
+$('zoomClose').onclick = () => { audio(); closeZoom(); };
 $('camBtn').onclick = () => {
   G.cam.view = (G.cam.view + 1) % CAM_VIEWS.length;
   G.camTarget = CAM_VIEWS[G.cam.view];
@@ -1707,7 +2076,8 @@ $('camBtn').onclick = () => {
 };
 addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); shoot(G.aim.x, G.aim.y); }
-  if (e.code === 'Escape' && G.mode === 'match') G.paused ? goMenu() : openPause();
+  if (e.code === 'Escape' && G.zoomOpen) closeZoom();
+  else if (e.code === 'Escape' && G.mode === 'match') G.paused ? goMenu() : openPause();
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= 9 && G.mode === 'match' && G.state.turn === 'human' &&
       G.state.human[n - 1]) tapTile(G.state.human[n - 1]);
@@ -1736,13 +2106,19 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = clamp((now - lastT) / 1000, 0, 0.05);
   lastT = now;
+  if (G.camTarget) {
+    const k = clamp(dt * 5.5, 0, 1);
+    G.cam.yaw = lerp(G.cam.yaw, G.camTarget.yaw, k);
+    G.cam.pitch = lerp(G.cam.pitch, G.camTarget.pitch, k);
+    G.cam.dist = lerp(G.cam.dist, G.camTarget.dist, k);
+    if (G.camTarget.tx != null) {
+      G.cam.tx = lerp(G.cam.tx, G.camTarget.tx, k);
+      G.cam.ty = lerp(G.cam.ty, G.camTarget.ty, k);
+      G.cam.tz = lerp(G.cam.tz, G.camTarget.tz, k);
+    }
+  }
   if (!G.paused) {
     G.time += dt;
-    if (G.camTarget) {
-      G.cam.yaw = lerp(G.cam.yaw, G.camTarget.yaw, dt * 5);
-      G.cam.pitch = lerp(G.cam.pitch, G.camTarget.pitch, dt * 5);
-      G.cam.dist = lerp(G.cam.dist, G.camTarget.dist, dt * 5);
-    }
     if (G.rivalMoodT > 0 && (G.rivalMoodT -= dt) <= 0 && G.mode === 'match')
       G.rivalMood = 'idle';
     if (G.handShake > 0) G.handShake = Math.max(0, G.handShake - dt * 2.4);
@@ -1817,6 +2193,22 @@ if (scene && scene !== 'menu') {
     sp.bubble = T().bubbles.peek[1]; sp.bubbleT = 99;
     spawnSpy({ red: false, phase: 'enter', pos: [5.2, -3.9, 4.7] });
     spawnSpy({ red: true, phase: 'enter', pos: [-5.4, -3.9, 4.6] });
+  } else if (scene === 'zoom' || scene === 'rival' || scene === 'hands') {
+    const sp = spawnSpy({ red: false, phase: 'inspect', pos: [0.4, -3.18, 4.28] });
+    sp.groundY = -3.18; beginInspect(sp);
+    sp.bubble = T().bubbles.peek[0]; sp.bubbleT = 99;
+    if (scene === 'zoom') {
+      openZoom();
+      // settle the camera instantly for the screenshot
+      Object.assign(G.cam, G.camTarget); G.camTarget = null;
+    } else if (scene === 'rival') {
+      G.cam.yaw = 0; G.cam.pitch = 0.3; G.cam.dist = 11.5;
+      G.cam.tx = 0; G.cam.ty = 1.5; G.cam.tz = -6.2;
+      G.rivalMood = 'happy';
+    } else {
+      G.cam.yaw = 0; G.cam.pitch = 0.55; G.cam.dist = 13.2;
+      G.cam.tx = 0; G.cam.ty = -2.25; G.cam.tz = 3.1;
+    }
   } else if (scene === 'win') {
     G.defenseScore = 340; G.eliminated = 4; G.leaked = 0;
     G.state.over = true; G.state.winner = 'human'; G.state.reason = 'domino';

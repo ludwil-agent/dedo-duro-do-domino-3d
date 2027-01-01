@@ -85,3 +85,44 @@
   e ajustes.
 - Ideia futura guardada: expansão com cartas de baralho (vários jogos de
   carta, mesma espionagem + flechas infinitas) — só quando ele pedir.
+
+## 01/01/2027 12:33 — Wilson testou, gostou e pediu polimento + zoom
+
+- **Nome em inglês escolhido: SNITCH DOMINO 3D** — "snitch" é a gíria
+  certa para dedo-duro em inglês, curta e direta para título/vitrine.
+  Slogan: *"Play your tiles. Guard your secrets!"* Alternativas
+  consideradas: "Domino Snitch 3D", "Tattletale Domino 3D" (tattletale é
+  mais infantil/escolar) e "Spy on My Dominoes" (longo, perde o
+  dedo-duro). Título exibido muda por bandeirinha (🇺🇸 SNITCH DOMINO 3D /
+  🇧🇷 DEDO-DURO DO DOMINÓ 3D); repositório/pasta/URL **não** foram
+  renomeados, para não quebrar o link que ele já tem.
+- **Qualidade cinematográfica** (prompt mestre do Alemão aplicado no teto
+  fluido do celular): luz quente principal + preenchimento frio + rim
+  light nas esferas/membros, sombras de contato suaves radiais (sem
+  polígono duro), pedras polidas com cantos arredondados, bisel interno,
+  gloss, pips escavados com brilho e verso com medalhão dourado; mesa com
+  veio de madeira, reflexos no aro polido, feltro texturizado com
+  medalhão central, latão nos cantos/pés; sala com janela noturna (lua,
+  estrelas, cortinas), pôster, rodapé/painéis, tapete, luminária de latão
+  com cone volumétrico e poeira no feixe; vinheta/grade quente.
+- **Personagens mais naturais:** adversário com orelhas, nariz, bochechas,
+  queixo, cabelo sob o boné, boné com costuras/aba curva, olhos com
+  íris/pupila/brilho e piscada, moletom com zíper/cordões/bolso, braços
+  com cotovelo e mãos com dedos/unhas envolvendo o leque; mãos do jogador
+  com dedos de 3 segmentos, nós dos dedos, unhas com brilho, montes da
+  palma, punho e manga com punho de camisa. Dedo-duros mantêm a
+  identidade palito preto/vermelho, com volume, rim light e piscada.
+- **Zoom na mesa (vista de cima):** botão **🔍 TOP / 🔍 MESA** no HUD abre
+  a câmera aproximada de cima da mesa para enxergar as pedras, com
+  **Xzinho** para fechar. Ao abrir, o jogo **pausa de verdade**
+  (dedo-duros congelam, relógio/spawn/CPU param — tudo anda pelo mesmo
+  `G.time`/`dt` pausado); ao clicar no X, retoma exatamente de onde parou
+  para eliminar o dedo-duro. Esc também fecha o zoom.
+- **Testes:** lógica 588/588; navegador real tamanho celular **15/15**
+  (inclui abrir zoom → tempo e espião congelados → X → jogo retoma;
+  título SNITCH/DEDO-DURO por bandeirinha). Screenshots novos: menu,
+  partida, zoom, rival, mãos, menu PT, escada, vermelhos.
+- **Grau honesto:** visual ~78% → **~84%** do prompt. Mãos/adversário são
+  modelados em código, mais naturais e polidos, mas não foto — teto do
+  navegador fluido no Galaxy A05s, como avisado. Regras/espionagem/flechas
+  seguem 100% reais. Vitrines continuam esperando o ok dele.

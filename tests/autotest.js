@@ -65,12 +65,30 @@
          Object.keys(G.knowledge.knownHumanTiles).length >= 1,
          'delivery transmits the photographed tile to the CPU');
 
+      // top-view zoom pauses the whole game; X resumes it
+      const sp3 = spawnSpy({ red: false, phase: 'enter', pos: [-4.6, -3.9, 4.6] });
+      document.getElementById('zoomBtn').click();
+      ok(G.zoomOpen && G.paused, 'zoom button opens top view and pauses');
+      ok(!document.getElementById('zoomClose').classList.contains('hidden'),
+         'zoom shows the X button');
+      const frozenTime = G.time, frozenPos = sp3.pos.slice();
+      await wait(450);
+      ok(G.time === frozenTime &&
+         sp3.pos[0] === frozenPos[0] && sp3.pos[2] === frozenPos[2],
+         'while zoomed, time and snitch stay frozen');
+      document.getElementById('zoomClose').click();
+      ok(!G.zoomOpen && !G.paused, 'X closes zoom and resumes the game');
+      step(1.2);
+      ok(G.time > frozenTime, 'after X, the game runs again');
+
       // flags switch everything
       setLang('pt');
-      ok(document.getElementById('tagline').textContent.includes('Proteja'),
+      ok(document.getElementById('tagline').textContent.includes('Proteja') &&
+         document.getElementById('logoTitle').textContent.includes('DEDO-DURO'),
          'PT flag switches the UI to Portuguese');
       setLang('en');
-      ok(document.getElementById('tagline').textContent.includes('Protect'),
+      ok(document.getElementById('tagline').textContent.includes('Guard') &&
+         document.getElementById('logoTitle').textContent.includes('SNITCH'),
          'US flag switches back to English');
 
       ok(L.CHAPTERS.length === 10 && L.CHAPTERS[9].spies === 5,

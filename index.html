@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>DEDO-DURO DO DOMINÓ 3D — Domino Snitch 3D</title>
-<meta name="description" content="Play real dominoes while tiny snitch spies try to peek at your tiles and tell the computer. Grab your bow, protect your secrets! Free in your browser.">
+<title>SNITCH DOMINO 3D — Play your tiles. Guard your secrets!</title>
+<meta name="description" content="SNITCH DOMINO 3D: play real dominoes while tiny snitch spies photograph your tiles and tell the computer. Grab your bow — play your tiles, guard your secrets! Free in your browser.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -13,7 +13,17 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#10131f;
  font-family:"Baloo 2","Comic Sans MS","Segoe UI Rounded",system-ui,sans-serif;color:#fff}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
- background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.5) 100%)}
+ background:radial-gradient(ellipse at 50% 40%,rgba(255,214,140,.10) 0%,transparent 46%,rgba(4,6,16,.34) 78%,rgba(0,0,0,.62) 100%)}
+#zoomClose{position:fixed;top:calc(64px + env(safe-area-inset-top));right:14px;z-index:46;
+ width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.92);cursor:pointer;
+ background:radial-gradient(circle at 35% 30%,#ff9a8a,#d63a2c 72%);color:#fff;font:inherit;
+ font-weight:900;font-size:27px;line-height:1;box-shadow:0 7px 0 rgba(0,0,0,.35),0 16px 32px rgba(0,0,0,.55)}
+#zoomClose:active{transform:translateY(4px) scale(.96)}
+#zoomBanner{position:fixed;left:50%;transform:translateX(-50%);
+ top:calc(64px + env(safe-area-inset-top));z-index:45;pointer-events:none;
+ background:rgba(12,14,26,.9);color:#ffe9a3;border:2px solid rgba(255,217,77,.65);
+ font-weight:900;font-size:min(4.4vw,17px);padding:9px 18px;border-radius:24px;
+ box-shadow:0 12px 28px rgba(0,0,0,.55);width:min(72vw,330px);text-align:center;backdrop-filter:blur(5px)}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
  padding:16px;z-index:20;text-align:center}
 .hidden{display:none!important}
@@ -144,16 +154,19 @@ input[type=range]{width:150px;accent-color:#ffd94d}
   <span class="chip" id="hudScore"></span>
   <span class="chip" id="hudShield"></span>
   <span class="chip" id="hudBoneyard"></span>
+  <button class="hudBtn" id="zoomBtn" title="Top view">🔍 <span id="zoomLabel">TOP</span></button>
   <button class="hudBtn" id="camBtn" title="Camera">🎥</button>
   <button class="hudBtn" id="pauseBtn" title="Pause">⏸</button>
 </div>
 <div id="turnBanner" class="hidden"></div>
 <div id="toast" class="hidden"></div>
+<div id="zoomBanner" class="hidden"></div>
+<button id="zoomClose" class="hidden" aria-label="Close top view">✕</button>
 <div id="actionBar" class="hidden"></div>
 <button id="fireBtn" class="hidden"><small>🏹</small><span id="fireLabel">SHOOT</span></button>
 
 <div class="screen" id="menu">
-  <h1 class="logo">DEDO-DURO<br><span class="gold">DO DOMINÓ</span> <span class="red">3D</span></h1>
+  <h1 class="logo" id="logoTitle">SNITCH<br><span class="gold">DOMINO</span> <span class="red">3D</span></h1>
   <div class="tagline" id="tagline"></div>
   <button class="btn play" id="playBtn"></button>
   <button class="btn green" id="chaptersBtn"></button>

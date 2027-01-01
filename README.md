@@ -1,6 +1,6 @@
-# 🕵️ DEDO-DURO DO DOMINÓ 3D — Domino Snitch 3D
+# 🕵️ SNITCH DOMINO 3D — Dedo-Duro do Dominó 3D
 
-**Play your tiles. Protect your secrets!** · *Jogue suas pedras. Proteja seus segredos!*
+**Play your tiles. Guard your secrets!** · *Jogue suas pedras. Proteja seus segredos!*
 
 ▶️ **Play free:** https://ludwil-agent.github.io/dedo-duro-do-domino-3d/
 
@@ -26,6 +26,9 @@ ever stopping the domino match.
 - 📸 **The camera:** every peeked tile gets a click and a flash — the photo
   is the espionage record. Eliminated before delivery, the secret dies
   with the snitch.
+- 🔍 **Top-view zoom:** tap the TOP button to zoom over the table and see
+  every tile from above — the game **pauses** while you look (snitches
+  frozen), and the ✕ button jumps you back in to shoot.
 - 🏹 **Infinite arrows:** tap/click anywhere (or the SHOOT ∞ button) to
   fire. 1st hit startles, 2nd slows, 3rd eliminates.
 - 🌈 **10 chapters**, each with its own room theme: from 1 slow spy to
@@ -40,8 +43,13 @@ ever stopping the domino match.
 ## Honest tech notes
 
 Own lightweight 3D renderer (canvas, painter-sorted) + pure logic module —
-no dependencies, so it stays fluid on a modest phone. The hands are
-articulated 3D hands modeled in code, not photographic hands; the domino
+no dependencies, so it stays fluid on a modest phone. Cinematic polish
+(01/01/2027): warm key/cool fill/rim lighting, soft radial contact shadows,
+polished tiles with rounded corners, bevel and gloss, wood-grain rim with
+reflection streaks, felt texture, brass lamp with volumetric cone and dust,
+night window, and more natural hands/rival (knuckles, nails, ears, nose,
+hoodie, cap). The hands are articulated 3D hands modeled in code, not
+photographic hands; the domino
 rules, the espionage bookkeeping and the arrow hits are fully real:
 the computer's brain never reads your hand, it only receives what a spy
 photographed **and** delivered.
@@ -50,7 +58,7 @@ photographed **and** delivered.
 
 ```bash
 node tests/logic.test.cjs   # 588 rule/AI/spy/arrow checks
-# browser: open index.html?autotest=1  (10/10 in headless Chromium)
+# browser: open index.html?autotest=1  (15/15 in headless Chromium, incl. zoom pause/resume)
 ```
 
 ## Support
