@@ -252,3 +252,29 @@
   (os três balões em PT), `screenshots/draw.png` (rival pedindo compra
   + botão no canto) e `screenshots/spy.png` (EN).
 - Publicado só no GitHub; vitrines continuam esperando o ok dele.
+
+## 01/01/2027 14:53 — Wilson aprovou e mandou lançar + avisar o pessoal
+
+- Wilson: "Muito bom agora tá super aprovado. Já pode publicar onde tem
+  que publicar tá Gostei muito." + "Avisa o pessoal que saiu esse jogo
+  novo aí também tá".
+- Preparação local do lançamento em `lancamento/`: 6 prints novos do
+  estado aprovado (menu SNITCH, partida com balões, dedo-duro
+  fotografando, zoom amplo pausado, vermelhos no capítulo 9, caminho
+  caracol), vídeo de gameplay real
+  `snitch-domino-3d-gameplay.mp4` (15 s, 390×844, H.264, sem áudio,
+  capturado quadro a quadro do jogo real: menu → PLAY → pedra jogada →
+  flechas → zoom pausado → X retoma), capa itch 1260×1000, 3 screenshots
+  itch, logo 480 e galeria 1200×600 do Product Hunt.
+- Textos em `SHOWCASE.md`: longo humilde, X curto, Peerlist, Product
+  Hunt (tagline/descrição/maker comment), itch completo/curto/tags/
+  declaração de IA, e texto de aviso para quem já acompanha (AI Lounge,
+  Ryan Allis e comentaristas) — natural, sem spam, sem mensagem privada
+  em massa, sem pedir voto.
+- Pacote itch `lancamento/snitch-domino-3d-itch.zip` testado extraído
+  (menu/partida carregam, zero erro); lógica 746/746; autotest navegador
+  29/29.
+- Publicação nas vitrines (AI Lounge, Product Hunt, Indie Hackers,
+  Peerlist, LinkedIn, Reddit, X, itch.io; Dev.to só se saiu da pausa
+  anti-spam) e aviso ao pessoal: via navegador nas contas logadas,
+  checando duplicatas; links/resultados entram aqui quando voltarem.
