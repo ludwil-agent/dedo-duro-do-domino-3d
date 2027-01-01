@@ -78,7 +78,10 @@
 
 ## Estado
 
-- Publicado no GitHub para o Wilson jogar (link no README), autorização de
-  01/01/2027 11:45. Aguardando o teste dele para vitrines e ajustes.
+- **Publicado no GitHub em 01/01/2027** (autorização dele às 11:45):
+  jogar em https://ludwil-agent.github.io/dedo-duro-do-domino-3d/ ·
+  código em https://github.com/ludwil-agent/dedo-duro-do-domino-3d
+  (Pages conferido no ar, HTTP 200). Aguardando o teste dele para vitrines
+  e ajustes.
 - Ideia futura guardada: expansão com cartas de baralho (vários jogos de
   carta, mesma espionagem + flechas infinitas) — só quando ele pedir.
