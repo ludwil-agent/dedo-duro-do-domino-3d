@@ -212,3 +212,43 @@
   Screenshots novos: `screenshots/chain.png` (mesa com caminho
   contínuo) e `screenshots/zoom.png` (vista de cima pausada com as 28
   pedras no caminho).
+
+## 01/01/2027 14:12 — balõezinhos de conversa, nada no meio da tela
+
+- Wilson gostou bastante do jogo e pediu: os balõezinhos de conversa
+  mostrando o que tem que fazer (comprar pedra etc.) não podem ficar no
+  meio da tela; balãozinho de conversa na boca do personagem — por
+  exemplo o computador adversário — transparente em 30%. Autorizou mexer
+  na pasta mesmo assim às 14:38, depois do aviso da checagem de segurança.
+- **Interpretação registrada:** fundo branco do balão com **30% de
+  opacidade** (`rgba(255,255,255,.30)`), não o texto a 30%; borda clara,
+  rabinho apontando para o personagem, texto escuro com halo claro e
+  leve desfoque de fundo para continuar legível sobre a cena.
+- **O que mudou:** removidos o banner de turno e o toast central
+  (`#turnBanner`/`#toast` não existem mais). A instrução permanente de
+  turno virou fala do adversário num balão ao lado da boca dele
+  (projeção real da boca, rabinho voltado para ela): "Sua vez — toque
+  numa pedra brilhando!", "Estou pensando…", "Sem jogada? Compre do
+  monte!", "Sem jogada e sem monte? Passe a vez!", "Qual ponta?
+  Escolha uma!". Avisos transitórios do computador também saem da boca
+  dele em primeira pessoa: começo, "Joguei! Sua vez.", compra, passe,
+  dedo-duro chegando, entrega ("O dedo-duro me contou N pedras suas!")
+  e fim/fechamento. Mensagens do jogador (pedra que não encaixa, passe,
+  acerto, eliminação/mão secreta) ficam num balãozinho perto da mão
+  esquerda/arco, fora do centro das pedras. Os dedo-duros mantêm o
+  balãozinho seguindo a cabeça, agora no mesmo estilo transparente com
+  rabinho para a boca. Capítulo bloqueado treme o próprio cartão, sem
+  aviso central. No zoom de cima os balões somem junto com o HUD para a
+  imagem ampla da mesa; a notinha do zoom fica no canto, também a 30%.
+  Botões discretos existentes mantidos (comprar/passar no canto,
+  ATIRAR ∞, 🔍 MESA).
+- **Testes:** lógica **746/746**; navegador real tamanho celular
+  (390×844, Chromium headless) **29/29**, incluindo ausência de
+  banner/toast, balão do rival ao lado da boca com fundo
+  `rgba(255,255,255,0.3)` e rabinho, balão do jogador junto à mão/arco,
+  computador pensando em primeira pessoa, balão do dedo-duro no mesmo
+  estilo, zoom escondendo os balões e "Compre do monte" falado pelo
+  rival em português. Screenshots novos: `screenshots/bubbles.png`
+  (os três balões em PT), `screenshots/draw.png` (rival pedindo compra
+  + botão no canto) e `screenshots/spy.png` (EN).
+- Publicado só no GitHub; vitrines continuam esperando o ok dele.

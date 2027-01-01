@@ -27,7 +27,36 @@
       G.spawnTimer = 999; // control spawns by hand in the test
       ok(G.mode === 'match' && G.state.human.length === 7 && G.state.cpu.length === 7 &&
          G.state.boneyard.length === 14, 'deal 7/7/14 in browser');
-      G.state.turn = 'human';
+
+      // speech bubbles: no banner/toast in the middle of the screen;
+      // the rival speaks by his mouth, the player by the hand/bow,
+      // both with a white fill at 30% opacity and a tail
+      clearSpeech();
+      G.state.turn = 'human'; refreshHUD(); render(0.016);
+      const rivalBubble = document.getElementById('rivalBubble');
+      const rr = rivalBubble.getBoundingClientRect();
+      ok(!document.getElementById('turnBanner') &&
+         !document.getElementById('toast') &&
+         rivalBubble.textContent.includes('Your turn') &&
+         getComputedStyle(rivalBubble).opacity === '1' &&
+         getComputedStyle(rivalBubble).backgroundColor === 'rgba(255, 255, 255, 0.3)' &&
+         rr.left > innerWidth * 0.45 && rr.bottom < innerHeight * 0.42 &&
+         rivalBubble.style.getPropertyValue('--tail-x').endsWith('px'),
+         'rival turn bubble by his mouth, 30% fill, no centre banner');
+      playerSay('noMatch', 2); render(0.016);
+      const playerBubble = document.getElementById('playerBubble');
+      const pr = playerBubble.getBoundingClientRect();
+      ok(playerBubble.textContent.includes('does not match') &&
+         getComputedStyle(playerBubble).backgroundColor === 'rgba(255, 255, 255, 0.3)' &&
+         pr.right < innerWidth * 0.62 && pr.top > innerHeight * 0.52 &&
+         playerBubble.style.getPropertyValue('--tail-x').endsWith('px'),
+         'player message bubble by the hand/bow, 30% fill');
+      clearSpeech();
+      G.state.turn = 'cpu'; render(0.016);
+      ok(rivalBubble.textContent.includes('I am thinking'),
+         'computer thinking is spoken by the rival himself');
+      G.state.turn = 'human'; clearSpeech(); refreshHUD();
+
       const legal = L.legalMoves(G.state, 'human')[0];
       const chainBefore = G.state.chain.length;
       tapTile(legal.tile);
@@ -44,6 +73,12 @@
          'camera: photo taken and tile recorded');
       ok(Object.keys(G.knowledge.knownHumanTiles).length === 0,
          'CPU knows nothing before delivery');
+      sp.bubble = T().bubbles.photo[0]; sp.bubbleT = 3; render(0.016);
+      const spyBubble = document.querySelector('.bubble.spy');
+      ok(!!spyBubble && spyBubble.textContent.includes('Click') &&
+         getComputedStyle(spyBubble).backgroundColor === 'rgba(255, 255, 255, 0.3)' &&
+         spyBubble.style.getPropertyValue('--tail-x').endsWith('px'),
+         'snitch bubble anchored to its head, same 30% speech style');
 
       // infinite arrows: 3 hits eliminate
       let shots = 0;
@@ -70,8 +105,9 @@
       document.getElementById('zoomBtn').click();
       ok(G.zoomOpen && G.paused, 'zoom button opens top view and pauses');
       ok(document.body.classList.contains('zooming') &&
-         getComputedStyle(document.getElementById('hud')).display === 'none',
-         'zoom hides HUD for a wide table image');
+         getComputedStyle(document.getElementById('hud')).display === 'none' &&
+         getComputedStyle(document.getElementById('bubbles')).display === 'none',
+         'zoom hides HUD and speech bubbles for a wide table image');
       ok(!document.getElementById('zoomClose').classList.contains('hidden'),
          'zoom shows the X button');
       const frozenTime = G.time, frozenPos = sp3.pos.slice();
@@ -154,7 +190,10 @@
       G.state.boneyard = pool.filter(t => !G.state.human.includes(t)).slice(0, 9);
       G.state.ends = { left: 0, right: 1 };
       G.state.turn = 'human'; G.pendingSideTile = null;
-      setLang('pt'); refreshHUD();
+      clearSpeech();
+      setLang('pt'); refreshHUD(); render(0.016);
+      ok(document.getElementById('rivalBubble').textContent.includes('Compre do monte'),
+         'rival bubble tells the player to draw, in Portuguese');
       const drawBtn = document.querySelector('.actBtn.draw');
       const dr = drawBtn.getBoundingClientRect();
       const dcs = getComputedStyle(drawBtn);

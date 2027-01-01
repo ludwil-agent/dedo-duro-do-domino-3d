@@ -14,17 +14,18 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#10131f;
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
  background:radial-gradient(ellipse at 50% 40%,rgba(255,214,140,.10) 0%,transparent 46%,rgba(4,6,16,.34) 78%,rgba(0,0,0,.62) 100%)}
-body.zooming #hud,body.zooming #support,body.zooming .flags,body.zooming #turnBanner{display:none!important}
+body.zooming #hud,body.zooming #support,body.zooming .flags,body.zooming #bubbles{display:none!important}
 #zoomClose{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:46;
  width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.92);cursor:pointer;
  background:radial-gradient(circle at 35% 30%,#ff9a8a,#d63a2c 72%);color:#fff;font:inherit;
  font-weight:900;font-size:27px;line-height:1;box-shadow:0 7px 0 rgba(0,0,0,.35),0 16px 32px rgba(0,0,0,.55)}
 #zoomClose:active{transform:translateY(4px) scale(.96)}
-#zoomBanner{position:fixed;left:12px;transform:none;
+#zoomNote{position:fixed;left:12px;transform:none;
  top:calc(12px + env(safe-area-inset-top));z-index:45;pointer-events:none;
- background:rgba(12,14,26,.78);color:#ffe9a3;border:2px solid rgba(255,217,77,.55);
+ background:rgba(12,14,26,.30);color:#ffe9a3;border:2px solid rgba(255,217,77,.72);
  font-weight:900;font-size:min(3.9vw,15px);line-height:1.25;padding:7px 13px;border-radius:18px;
- box-shadow:0 10px 24px rgba(0,0,0,.45);width:min(64vw,270px);text-align:left;backdrop-filter:blur(5px)}
+ box-shadow:0 10px 24px rgba(0,0,0,.30);width:min(64vw,270px);text-align:left;
+ text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 9px rgba(0,0,0,.65);backdrop-filter:blur(4px)}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
  padding:16px;z-index:20;text-align:center}
 .hidden{display:none!important}
@@ -66,15 +67,6 @@ body.zooming #hud,body.zooming #support,body.zooming .flags,body.zooming #turnBa
 .chip.gold{color:#ffd94d;border-color:rgba(255,217,77,.6)}
 .hudBtn{pointer-events:auto;font:inherit;font-weight:900;border:1.5px solid rgba(255,255,255,.35);
  cursor:pointer;background:rgba(12,14,26,.72);border-radius:999px;padding:5px 13px;font-size:15px;color:#fff}
-#turnBanner{position:fixed;left:50%;transform:translateX(-50%);top:calc(132px + env(safe-area-inset-top));
- z-index:15;background:rgba(255,217,77,.94);color:#5b3608;font-weight:900;
- font-size:min(4.6vw,18px);padding:7px 20px;border-radius:999px;pointer-events:none;
- box-shadow:0 8px 22px rgba(0,0,0,.45);max-width:94vw;text-align:center;white-space:nowrap}
-#turnBanner.cpu{background:rgba(30,34,58,.92);color:#cfe0ff;border:1.5px solid rgba(160,190,255,.5)}
-#toast{position:fixed;left:50%;top:19%;transform:translateX(-50%);z-index:30;
- background:rgba(255,255,255,.96);color:#22263f;font-weight:900;font-size:min(5vw,20px);
- padding:12px 22px;border-radius:999px;box-shadow:0 12px 28px rgba(0,0,0,.5);
- pointer-events:none;max-width:94vw;text-align:center}
 #actionBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom));
  z-index:16;display:flex;gap:10px;align-items:center}
 /* Wilson 01/01: buy/pass live small in the corner beside the table,
@@ -111,14 +103,24 @@ body.zooming #hud,body.zooming #support,body.zooming .flags,body.zooming #turnBa
 #crosshair:after{top:50%;left:-11px;height:3px;width:74px;margin-top:-1.5px}
 #crosshair .dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;
  background:#fff;border-radius:50%}
-.bubble{position:fixed;z-index:13;transform:translate(-50%,-100%);pointer-events:none;
- background:#fff;color:#22263f;font-weight:800;font-size:13.5px;line-height:1.25;
- padding:7px 11px;border-radius:16px;max-width:180px;text-align:center;
- box-shadow:0 8px 20px rgba(0,0,0,.45);opacity:0;transition:opacity .18s}
-.bubble:after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);
- border:8px solid transparent;border-top-color:#fff;border-bottom:none}
-.bubble .dots{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);
- width:7px;height:7px;background:#fff;border-radius:50%;box-shadow:0 9px 0 -1.5px #fff}
+/* Wilson 01/01/2027: every message is a conversation bubble anchored to
+   its character — never a banner in the middle of the screen. The fill is
+   white at 30% opacity; dark text, a light halo and backdrop blur keep it
+   readable over the scene. */
+.bubble{--tail-x:50%;position:fixed;z-index:18;transform:translate(-50%,-100%);
+ pointer-events:none;background:rgba(255,255,255,.30);color:#17203a;
+ border:1.5px solid rgba(255,255,255,.78);font-weight:900;font-size:13.5px;
+ line-height:1.25;padding:8px 12px;border-radius:17px;width:max-content;
+ max-width:190px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.28);opacity:0;
+ backdrop-filter:blur(3px) saturate(1.12);
+ text-shadow:0 1px 0 rgba(255,255,255,.82),0 0 8px rgba(255,255,255,.55)}
+.bubble:after{content:"";position:absolute;left:var(--tail-x);bottom:-8px;
+ width:14px;height:14px;background:rgba(255,255,255,.30);
+ border-right:1.5px solid rgba(255,255,255,.78);
+ border-bottom:1.5px solid rgba(255,255,255,.78);
+ transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:3px}
+.bubble.speech{max-width:min(52vw,212px);font-size:14px}
+.bubble.player{max-width:min(50vw,196px)}
 .chGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:min(94vw,500px);
  max-height:64vh;overflow:auto;padding:4px}
 .chCard{font:inherit;border:2px solid rgba(255,217,77,.35);cursor:pointer;border-radius:22px;
@@ -129,6 +131,9 @@ body.zooming #hud,body.zooming #support,body.zooming .flags,body.zooming #turnBa
 .chCard .stars{color:#ffd94d;font-size:17px;letter-spacing:2px}
 .chCard.locked{opacity:.5;filter:grayscale(.6)}
 .chCard:active{transform:scale(.97)}
+.chCard.shake{animation:cardShake .38s ease-in-out}
+@keyframes cardShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}
+ 55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
 .starsBig{font-size:46px;letter-spacing:8px;color:rgba(255,255,255,.25)}
 .starsBig .on{color:#ffd94d;text-shadow:0 4px 14px rgba(255,180,0,.55)}
 .rowBtns{display:flex;flex-wrap:wrap;justify-content:center}
@@ -149,13 +154,16 @@ input[type=range]{width:150px;accent-color:#ffd94d}
 #chapters h2{color:#ffd94d;font-size:min(8vw,36px);margin:0 0 12px;text-shadow:0 4px 16px rgba(0,0,0,.6)}
 .scoreLine{font-size:min(5.4vw,22px);font-weight:900;color:#fff;margin:4px 0}
 .scoreLine .gold{color:#ffd94d}
-@media (max-height:500px){#turnBanner{top:calc(50px + env(safe-area-inset-top))}#fireBtn{width:74px;height:74px}#support{font-size:13px;padding:8px 12px}}
+@media (max-height:500px){#fireBtn{width:74px;height:74px}#support{font-size:13px;padding:8px 12px}.bubble{font-size:12.5px;padding:6px 10px}}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="vignette"></div>
-<div id="bubbles"></div>
+<div id="bubbles">
+  <div id="rivalBubble" class="bubble speech rival" aria-live="polite"><span></span></div>
+  <div id="playerBubble" class="bubble speech player" aria-live="polite"><span></span></div>
+</div>
 <div id="crosshair" class="hidden"><span class="dot"></span></div>
 
 <div class="flags">
@@ -173,9 +181,7 @@ input[type=range]{width:150px;accent-color:#ffd94d}
   <button class="hudBtn" id="camBtn" title="Camera">🎥</button>
   <button class="hudBtn" id="pauseBtn" title="Pause">⏸</button>
 </div>
-<div id="turnBanner" class="hidden"></div>
-<div id="toast" class="hidden"></div>
-<div id="zoomBanner" class="hidden"></div>
+<div id="zoomNote" class="hidden"></div>
 <button id="zoomClose" class="hidden" aria-label="Close top view">✕</button>
 <div id="actionBar" class="hidden"></div>
 <button id="fireBtn" class="hidden"><small>🏹</small><span id="fireLabel">SHOOT</span></button>

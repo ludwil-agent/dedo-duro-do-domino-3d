@@ -39,6 +39,11 @@ ever stopping the domino match.
 - 🂠 **Draw button:** when you have no move, a small translucent red
   blinking button in the corner beside the table (never over your tiles)
   draws from the boneyard.
+- 💬 **Speech bubbles, no centre banners:** turn/action messages are
+  conversation bubbles anchored to the right character — the computer
+  speaks from a translucent bubble by its mouth (your turn, draw, pass,
+  delivery), your messages sit by your hand/bow, and each snitch talks
+  from its own bubble. White fill at 30% opacity, border and tail.
 - 🏹 **Infinite arrows:** tap/click anywhere (or the SHOOT ∞ button) to
   fire. 1st hit startles, 2nd slows, 3rd eliminates.
 - 🌈 **10 chapters**, each with its own room theme: from 1 slow spy to
@@ -68,7 +73,7 @@ photographed **and** delivered.
 
 ```bash
 node tests/logic.test.cjs   # 746 rule/AI/spy/arrow/board-path checks
-# browser: open index.html?autotest=1  (24/24 in headless Chromium, incl. continuous table path + zoom pause/resume)
+# browser: open index.html?autotest=1  (29/29 in headless Chromium, incl. continuous table path, zoom pause/resume and anchored speech bubbles)
 ```
 
 ## Support

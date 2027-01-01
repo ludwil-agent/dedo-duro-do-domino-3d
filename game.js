@@ -19,26 +19,34 @@ const STR = {
     records: '🏆 Records', settings: '⚙️ Settings', back: '⬅ Back',
     chapter: 'Chapter', shoot: 'SHOOT ∞',
     yourTurn: '🎲 Your turn — tap a glowing tile!',
-    cpuTurn: '🤖 Computer is thinking…',
+    cpuTurn: '🤖 I am thinking…',
     youStart: '🎲 You start! Play any tile.',
-    cpuStarts: '🤖 The computer starts…',
+    cpuStarts: '🤖 I start… watch this!',
+    cpuPlayed: '🤖 I played! Your turn.',
     draw: '🂠 Draw from boneyard', pass: '⏭ Pass turn',
     drawShort: '🂠 Draw', passShort: '⏭ Pass',
     leftEnd: '⬅ Left end', rightEnd: 'Right end ➡',
+    chooseEnd: '🎲 Which end? Pick one!',
     noMatch: 'That tile does not match either end!',
     mustDraw: 'No move? Draw from the boneyard!',
-    cpuDraws: '🤖 Computer draws a tile…',
-    cpuPasses: '🤖 Computer passes!',
-    youPass: 'You pass the turn.',
+    mustPass: 'No move and no tiles left? Pass!',
+    cpuDraws: '🤖 I draw a tile…',
+    cpuPasses: '🤖 I pass!',
+    youPass: 'I pass the turn.',
     boneyard: 'Boneyard', shield: '🛡️ Secrets', score: '⭐',
     spyComing: '🕵️ A snitch is coming for your tiles!',
     redComing: '🔴 A RED snitch — faster and sneakier!',
-    delivered: n => `😱 The snitch told the computer ${n} of your tile${n > 1 ? 's' : ''}!`,
-    deliveredNone: '😅 The snitch arrived with nothing to tell!',
+    delivered: n => `😱 The snitch told me ${n} of your tile${n > 1 ? 's' : ''}!`,
+    deliveredNone: '😅 The snitch arrived with nothing to tell me!',
     eliminated: '🎯 Snitch eliminated!',
+    eliminatedShield: '🎯 Snitch eliminated! 🛡️',
+    eliminatedProtected: '🎯 Snitch down — my hand is still secret! 🛡️',
     hit: '🏹 Hit! Two more!',
     hit2: '🏹 Hit again! One more!',
-    protected: '🛡️ Your hand is still secret!',
+    protected: '🛡️ My hand is still secret!',
+    rivalWin: '😤 You beat me this time!',
+    rivalLose: '😎 I win! Guard those secrets better!',
+    rivalTie: '🤝 Blocked — a tie!',
     victory: '🏆 VICTORY!', defeat: '💀 DEFEAT', drawGame: '🤝 BLOCKED — TIE!',
     dominoWin: 'You emptied your hand — DOMINO!',
     dominoLose: 'The computer emptied its hand first.',
@@ -60,6 +68,7 @@ const STR = {
       <p>🕵️ <b>The snitches:</b> little royal-blue stick spies (more colors later, red ones are faster!) sneak up, climb your hands and peek at your tiles one by one. Then they run up the staircase to tell the computer — and only then does the computer learn those tiles and start blocking you.</p>
       <p>📸 Each snitch carries a little camera: when it peeks at a tile, <b>click — flash!</b> — it photographs your tile. After the photos it runs for the staircase to deliver them.</p><p>🏹 <b>Your bow — infinite arrows:</b> aim fast like a sniper — move to aim, tap/click anywhere (or the SHOOT button) to fire, as many arrows as you want. <b>3 hits</b> eliminate a snitch: the 1st startles it, the 2nd slows it down, the 3rd drops it — before it delivers your secrets!</p>
       <p>🔍 <b>Top view:</b> tap the TOP button to zoom over the table and see every tile from above — the game <b>pauses</b> while you look, snitches frozen. Tap the ✕ to jump back in and shoot!</p>
+      <p>💬 <b>Speech bubbles:</b> no banners in the middle of the screen — the computer tells you whose turn it is, when to draw and when it passes from a translucent bubble by its mouth; your messages appear by your hands, and each snitch talks from its own bubble.</p>
       <p>⭐ Win the domino game, protect your secrets and drop snitches to earn 3 stars in each of the 10 chapters.</p>`,
     recordsTitle: '🏆 Records',
     noRecords: 'No matches yet — play your first chapter!',
@@ -91,26 +100,34 @@ const STR = {
     records: '🏆 Recordes', settings: '⚙️ Configurações', back: '⬅ Voltar',
     chapter: 'Capítulo', shoot: 'ATIRAR ∞',
     yourTurn: '🎲 Sua vez — toque numa pedra brilhando!',
-    cpuTurn: '🤖 O computador está pensando…',
+    cpuTurn: '🤖 Estou pensando…',
     youStart: '🎲 Você começa! Jogue qualquer pedra.',
-    cpuStarts: '🤖 O computador começa…',
+    cpuStarts: '🤖 Eu começo… olha só!',
+    cpuPlayed: '🤖 Joguei! Sua vez.',
     draw: '🂠 Comprar do monte', pass: '⏭ Passar a vez',
     drawShort: '🂠 Comprar', passShort: '⏭ Passar',
     leftEnd: '⬅ Ponta esquerda', rightEnd: 'Ponta direita ➡',
+    chooseEnd: '🎲 Qual ponta? Escolha uma!',
     noMatch: 'Essa pedra não encaixa em nenhuma ponta!',
     mustDraw: 'Sem jogada? Compre do monte!',
-    cpuDraws: '🤖 O computador compra uma pedra…',
-    cpuPasses: '🤖 O computador passa!',
-    youPass: 'Você passa a vez.',
+    mustPass: 'Sem jogada e sem monte? Passe a vez!',
+    cpuDraws: '🤖 Compro uma pedra…',
+    cpuPasses: '🤖 Passo a vez!',
+    youPass: 'Passo a vez.',
     boneyard: 'Monte', shield: '🛡️ Segredos', score: '⭐',
     spyComing: '🕵️ Um dedo-duro vem espiar suas pedras!',
     redComing: '🔴 Um dedo-duro VERMELHO — mais rápido e esperto!',
-    delivered: n => `😱 O dedo-duro contou ${n} pedra${n > 1 ? 's suas' : ' sua'} pro computador!`,
-    deliveredNone: '😅 O dedo-duro chegou sem nada pra contar!',
+    delivered: n => `😱 O dedo-duro me contou ${n} pedra${n > 1 ? 's suas' : ' sua'}!`,
+    deliveredNone: '😅 O dedo-duro chegou sem nada pra me contar!',
     eliminated: '🎯 Dedo-duro eliminado!',
+    eliminatedShield: '🎯 Dedo-duro eliminado! 🛡️',
+    eliminatedProtected: '🎯 Derrubei o dedo-duro — minha mão continua secreta! 🛡️',
     hit: '🏹 Acertou! Faltam duas!',
     hit2: '🏹 Acertou de novo! Falta uma!',
-    protected: '🛡️ Sua mão continua secreta!',
+    protected: '🛡️ Minha mão continua secreta!',
+    rivalWin: '😤 Você me venceu desta vez!',
+    rivalLose: '😎 Eu venci! Proteja melhor seus segredos!',
+    rivalTie: '🤝 Fechou — empate!',
     victory: '🏆 VITÓRIA!', defeat: '💀 DERROTA', drawGame: '🤝 FECHOU — EMPATE!',
     dominoWin: 'Você bateu — DOMINÓ!',
     dominoLose: 'O computador bateu primeiro.',
@@ -132,6 +149,7 @@ const STR = {
       <p>🕵️ <b>Os dedo-duros:</b> espiõezinhos palito azul royal (mais cores depois, os vermelhos são mais rápidos!) chegam sorrateiros, sobem nas suas mãos e espiam suas pedras uma por uma. Depois correm pra escadaria pra contar pro computador — e só aí ele aprende aquelas pedras e começa a te fechar.</p>
       <p>📸 Cada dedo-duro tem uma camerazinha: quando espia uma pedra, <b>clique — flash!</b> — ele fotografa sua pedra. Depois das fotos, corre pra escadaria pra entregar.</p><p>🏹 <b>Seu arco — flechas infinitas:</b> mire rapidinho igual sniper — mova pra mirar, toque/clique em qualquer lugar (ou no botão ATIRAR) pra disparar, quantas flechas quiser. <b>3 acertos</b> eliminam um dedo-duro: o 1º assusta, o 2º deixa lento, o 3º derruba — antes de ele entregar seus segredos!</p>
       <p>🔍 <b>Vista de cima:</b> toque no botão MESA pra dar zoom sobre a mesa e enxergar todas as pedras de cima — o jogo <b>pausa</b> enquanto você olha, dedo-duros congelados. Toque no ✕ pra voltar e atirar!</p>
+      <p>💬 <b>Balõezinhos de conversa:</b> nada de aviso no meio da tela — o computador avisa de quem é a vez, quando comprar e quando ele passa num balãozinho transparente na boca dele; suas mensagens aparecem perto das suas mãos, e cada dedo-duro fala no balãozinho dele.</p>
       <p>⭐ Vença no dominó, proteja seus segredos e derrube dedo-duros pra ganhar 3 estrelas em cada um dos 10 capítulos.</p>`,
     recordsTitle: '🏆 Recordes',
     noRecords: 'Nenhuma partida ainda — jogue o primeiro capítulo!',
@@ -273,6 +291,9 @@ const G = {
   anim: {},               // tile id -> {t} pop animations
   rivalMood: 'idle',      // idle | think | happy | sad | shocked
   rivalMoodT: 0,
+  speech: { rival: null, player: null }, // transient {key,args,until}
+  rivalMouth: null,       // screen anchor projected from the rival's mouth
+  playerAnchor: null,     // screen anchor projected from the player's hand
   handShake: 0,
   time: 0,
   paused: false,
@@ -972,6 +993,8 @@ function drawPlayerHand() {
     }
   });
   const spread = Math.max(2.45, (hand.length - 1) * 0.49 + 0.55);
+  // player's speech bubble anchors to the left hand / bow side
+  G.playerAnchor = project([-spread, -3.05, 3.78]);
   drawHand(-1, -spread, -3.28, 3.62, 0.75);
   drawHand(1, spread, -3.28, 3.62, 0.75);
 }
@@ -1052,6 +1075,8 @@ function drawRival() {
   } else {
     capsule3([-0.25, mouthY + 0.02, -5.94], [0.25, mouthY - 0.02, -5.94], 0.052, '#7a3b2e');
   }
+  // rival speech bubble anchors right here, at his mouth
+  G.rivalMouth = project([0, mouthY, -5.86]);
   // arms: sleeves with elbows, hands with fingers wrapping the tile fan
   const cpuCount = G.state ? G.state.cpu.length : 7;
   const spread = Math.max(1.7, (cpuCount - 1) * 0.42 + 0.6);
@@ -1316,24 +1341,93 @@ function drawSpy(sp) {
   }
 }
 
-/* thought bubbles (HTML, projected) */
+/* ---------------- speech bubbles (HTML, projected) ---------------------- */
+/* Wilson 01/01/2027: no banners/notices in the middle of the screen.
+   Turn/action messages are conversation bubbles anchored to the right
+   character: the computer speaks from a bubble by its mouth, the player's
+   messages sit by the player's hand/bow, and each snitch talks from its
+   own bubble. Fill is white at 30% opacity (see .bubble in index.html). */
+function speak(who, key, seconds, args) {
+  G.speech[who] = { key, args: args || [], until: G.time + (seconds || 2.2) };
+}
+function rivalSay(key, seconds, args) { speak('rival', key, seconds, args); }
+function playerSay(key, seconds, args) { speak('player', key, seconds, args); }
+function clearSpeech() { G.speech.rival = null; G.speech.player = null; }
+function speechText(item) {
+  const v = T()[item.key];
+  return typeof v === 'function' ? v(...item.args) : v;
+}
+function turnSpeechKey() {
+  if (G.pendingSideTile) return 'chooseEnd';
+  if (G.state.turn === 'cpu') return 'cpuTurn';
+  if (!L.canPlay(G.state, 'human'))
+    return G.state.boneyard.length ? 'mustDraw' : 'mustPass';
+  return 'yourTurn';
+}
+function rivalSpeech() {
+  const tr = G.speech.rival;
+  if (tr && tr.until > G.time) return tr;
+  if (G.mode === 'match' && G.state && !G.state.over && !G.zoomOpen && !G.paused)
+    return { key: turnSpeechKey(), args: [], until: Infinity };
+  return null;
+}
+function placeBubble(el, anchor, centerX, bottomY, opacity) {
+  el.style.left = centerX + 'px';
+  el.style.top = bottomY + 'px';
+  const w = el.offsetWidth || 180;
+  const cx = clamp(centerX, w / 2 + 6, Math.max(w / 2 + 6, W - w / 2 - 6));
+  el.style.left = cx + 'px';
+  // tail points back at the character's mouth/hand
+  el.style.setProperty('--tail-x',
+    clamp(anchor.x - (cx - w / 2), 14, Math.max(14, w - 14)) + 'px');
+  el.style.opacity = opacity;
+}
 const bubbleEls = [];
 function updateBubbles() {
   const host = $('bubbles');
+  const rivalEl = $('rivalBubble'), playerEl = $('playerBubble');
+  const overlayOpen = !$('panelScreen').classList.contains('hidden') ||
+                      !$('chapters').classList.contains('hidden');
+  if (overlayOpen) {
+    rivalEl.style.opacity = 0; playerEl.style.opacity = 0;
+    bubbleEls.forEach(el => { el.style.opacity = 0; });
+    return;
+  }
+  // rival: transient speech, else the standing turn instruction
+  const rs = rivalSpeech();
+  if (rs) {
+    rivalEl.querySelector('span').textContent = speechText(rs);
+    const mouth = G.rivalMouth || { x: W / 2, y: H * 0.24 };
+    const side = mouth.x > W * 0.58 ? -1 : 1; // beside his head, tail to mouth
+    const remain = rs.until - G.time;
+    placeBubble(rivalEl, mouth, mouth.x + side * 112, mouth.y - 4,
+                remain < 0.25 ? clamp(remain / 0.25, 0, 1) : 1);
+  } else rivalEl.style.opacity = 0;
+  // player: transient feedback by the hand/bow, never over the tiles' centre
+  const ps = G.speech.player;
+  if (ps && ps.until > G.time && G.mode !== 'menu' && !G.paused) {
+    playerEl.querySelector('span').textContent = speechText(ps);
+    const hand = G.playerAnchor || { x: W * 0.16, y: H * 0.78 };
+    const remain = ps.until - G.time;
+    placeBubble(playerEl, hand, hand.x + 64, hand.y - 30,
+                remain < 0.25 ? clamp(remain / 0.25, 0, 1) : 1);
+  } else playerEl.style.opacity = 0;
+  // snitches: each talks from its own bubble, tail toward its mouth
   const active = G.spies.filter(s => s.bubble && s.bubbleT > 0 && s.screen);
   while (bubbleEls.length < active.length) {
     const el = document.createElement('div');
-    el.className = 'bubble';
-    el.innerHTML = '<span></span><i class="dots"></i>';
+    el.className = 'bubble spy';
+    el.innerHTML = '<span></span>';
     host.appendChild(el); bubbleEls.push(el);
   }
   bubbleEls.forEach((el, i) => {
     const sp = active[i];
     if (!sp) { el.style.opacity = 0; return; }
     el.querySelector('span').textContent = sp.bubble;
-    el.style.left = clamp(sp.screen.x, 80, W - 80) + 'px';
-    el.style.top = (sp.screen.y - sp.screen.r - 26) + 'px';
-    el.style.opacity = sp.bubbleT < 0.3 ? sp.bubbleT / 0.3 : 1;
+    const mouth = { x: sp.screen.x, y: sp.screen.y + sp.screen.r * 0.19 };
+    placeBubble(el, mouth, sp.screen.x,
+                sp.screen.y - sp.screen.r * 0.58 - 4,
+                sp.bubbleT < 0.3 ? sp.bubbleT / 0.3 : 1);
   });
 }
 
@@ -1436,13 +1530,6 @@ function render(dt) {
 }
 
 /* ---------------- UI helpers -------------------------------------------- */
-let toastTimer = null;
-function toast(msg, ms) {
-  const el = $('toast');
-  el.textContent = msg; el.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), ms || 2400);
-}
 function show(id) { $(id).classList.remove('hidden'); }
 function hide(id) { $(id).classList.add('hidden'); }
 function refreshTexts() {
@@ -1456,7 +1543,7 @@ function refreshTexts() {
   $('tagline').textContent = t.tagline;
   $('zoomLabel').textContent = t.zoom;
   $('zoomBtn').title = t.zoomTitle;
-  if (G.zoomOpen) $('zoomBanner').innerHTML = t.zoomTitle + '<br><small>' + t.zoomHint + '</small>';
+  if (G.zoomOpen) $('zoomNote').innerHTML = t.zoomTitle + '<br><small>' + t.zoomHint + '</small>';
   $('playBtn').textContent = t.play;
   $('chaptersBtn').textContent = t.chapters;
   $('howBtn').textContent = t.how;
@@ -1480,13 +1567,8 @@ function refreshHUD() {
   shield.textContent = `${t.shield} ${known}/${G.state.human.length}`;
   shield.classList.toggle('warn', known > 0);
   $('hudBoneyard').textContent = `🂠 ${t.boneyard} ${G.state.boneyard.length}`;
-  const banner = $('turnBanner');
-  if (G.mode === 'match' && !G.state.over && !G.zoomOpen) {
-    banner.classList.remove('hidden');
-    const human = G.state.turn === 'human';
-    banner.textContent = human ? t.yourTurn : t.cpuTurn;
-    banner.classList.toggle('cpu', !human);
-  } else banner.classList.add('hidden');
+  // Turn/action guidance lives in the rival's speech bubble (updateBubbles),
+  // never in a banner across the middle of the screen.
   refreshActions();
 }
 function refreshActions() {
@@ -1522,7 +1604,7 @@ function startChapter(n) {
   G.paused = false;
   G.zoomOpen = false; G.camPrev = null;
   document.body.classList.remove('zooming');
-  hide('zoomClose'); hide('zoomBanner');
+  hide('zoomClose'); hide('zoomNote');
   G.state = L.deal((Math.random() * 1e9) | 0, save.settings.opening);
   G.knowledge = L.makeKnowledge();
   G.spies = []; G.arrows = []; G.particles = [];
@@ -1531,20 +1613,22 @@ function startChapter(n) {
   G.spawnTimer = 2.2;
   G.anim = {};
   G.rivalMood = 'idle';
+  clearSpeech();
   hide('menu'); hide('chapters'); hide('panelScreen');
   show('hud'); show('fireBtn'); show('crosshair');
   refreshHUD();
-  toast(G.state.turn === 'human' ? T().youStart : T().cpuStarts, 2200);
+  rivalSay(G.state.turn === 'human' ? 'youStart' : 'cpuStarts', 2.2);
   if (G.state.turn === 'cpu') G.cpuAt = G.time + 1.4;
   startMusic();
 }
 function endMatch() {
   const s = G.state, t = T();
   G.mode = 'over';
-  hide('fireBtn'); hide('crosshair'); hide('actionBar'); hide('turnBanner');
+  hide('fireBtn'); hide('crosshair'); hide('actionBar');
   const won = s.winner === 'human';
   const tied = s.winner === 'draw';
   G.rivalMood = won ? 'sad' : tied ? 'shocked' : 'happy';
+  rivalSay(won ? 'rivalWin' : tied ? 'rivalTie' : 'rivalLose', 2.6);
   if (won) SFX.win(); else if (!tied) SFX.lose();
   if (won) for (let i = 0; i < 5; i++)
     setTimeout(() => burst(W * (0.2 + Math.random() * 0.6), H * (0.25 + Math.random() * 0.3),
@@ -1599,6 +1683,8 @@ function afterPlay(who, tile) {
     // a new snitch may answer every play
     if (G.spies.filter(s => !s.eliminated).length < L.CHAPTERS[G.chapter - 1].spies)
       G.spawnTimer = Math.min(G.spawnTimer, 1.6);
+  } else if (!G.state.over) {
+    rivalSay('cpuPlayed', 1.15);
   }
   refreshHUD();
   if (G.state.over) { endMatch(); return; }
@@ -1607,7 +1693,7 @@ function afterPlay(who, tile) {
 function humanPlay(tileId, side) {
   const tile = G.state.human.find(t => t.id === tileId);
   const r = L.play(G.state, 'human', tileId, side);
-  if (!r.ok) { toast(T().noMatch); G.handShake = 1; return; }
+  if (!r.ok) { playerSay('noMatch', 1.8); G.handShake = 1; return; }
   afterPlay('human', tile);
 }
 function humanDraw() {
@@ -1617,7 +1703,7 @@ function humanDraw() {
 function humanPass() {
   const r = L.pass(G.state, 'human');
   if (!r.ok) return;
-  toast(T().youPass, 1500);
+  playerSay('youPass', 1.5);
   refreshHUD();
   if (G.state.over) endMatch();
   else G.cpuAt = G.time + 1.0;
@@ -1637,11 +1723,11 @@ function cpuStep() {
   }
   if (G.state.boneyard.length) {
     L.drawTile(G.state, 'cpu');
-    SFX.draw(); toast(T().cpuDraws, 1300); refreshHUD();
+    SFX.draw(); rivalSay('cpuDraws', 1.3); refreshHUD();
     G.cpuAt = G.time + 0.85;
   } else {
     L.pass(G.state, 'cpu');
-    toast(T().cpuPasses, 1500); refreshHUD();
+    rivalSay('cpuPasses', 1.5); refreshHUD();
     if (G.state.over) endMatch();
   }
 }
@@ -1694,7 +1780,7 @@ function spawnSpy(force) {
   G.spies.push(sp);
   say(sp, pick(T().bubbles.come), 2.2);
   if (G.mode === 'match') {
-    toast(red ? T().redComing : T().spyComing, 1700);
+    rivalSay(red ? 'redComing' : 'spyComing', 1.7);
     SFX.laugh();
   }
   return sp;
@@ -1864,7 +1950,8 @@ function updateSpy(sp, dt) {
         G.rivalMoodT = 1.6;
         sp.expr = 'celebrate'; sp.pose = 'celebrate';
         say(sp, pick(T().bubbles.run), 2);
-        toast(fresh ? T().delivered(fresh) : T().deliveredNone, 2600);
+        if (fresh) rivalSay('delivered', 2.6, [fresh]);
+        else rivalSay('deliveredNone', 2.6);
         if (fresh) { SFX.alarm(); SFX.laugh(); }
         else G.defenseScore += 20;
         sp.phase = 'celebrate'; sp.waitT = 1.25;
@@ -1924,13 +2011,13 @@ function resolveArrow(a) {
     G.eliminated++;
     const beforePeek = Object.keys(best.brain.observed).length === 0;
     G.defenseScore += 50 + (beforePeek ? 30 : 0);
-    toast(T().eliminated + (beforePeek ? ' 🛡️' : ''), 1800);
+    playerSay(beforePeek && G.leaked === 0 ? 'eliminatedProtected'
+      : beforePeek ? 'eliminatedShield' : 'eliminated', 2.0);
     SFX.down();
-    if (beforePeek && G.leaked === 0) setTimeout(() => toast(T().protected, 1600), 1900);
   } else {
     best.expr = best.hp === 1 ? 'despair' : 'surprise';
     say(best, pick(best.hp === 1 ? T().bubbles.scared : T().bubbles.hurt), 1.4);
-    toast(best.hp === 1 ? T().hit2 : T().hit, 1300);
+    playerSay(best.hp === 1 ? 'hit2' : 'hit', 1.3);
     best.pos[0] += (Math.random() < 0.5 ? -0.35 : 0.35);
   }
   refreshHUD();
@@ -1964,9 +2051,9 @@ function openZoom() {
                 tx: G.cam.tx, ty: G.cam.ty, tz: G.cam.tz };
   G.camTarget = zoomFraming();
   document.body.classList.add('zooming');
-  hide('fireBtn'); hide('crosshair'); hide('actionBar'); hide('turnBanner');
-  $('zoomBanner').innerHTML = T().zoomTitle + '<br><small>' + T().zoomHint + '</small>';
-  show('zoomBanner'); show('zoomClose');
+  hide('fireBtn'); hide('crosshair'); hide('actionBar');
+  $('zoomNote').innerHTML = T().zoomTitle + '<br><small>' + T().zoomHint + '</small>';
+  show('zoomNote'); show('zoomClose');
   SFX.select();
 }
 function closeZoom() {
@@ -1976,7 +2063,7 @@ function closeZoom() {
   if (G.camPrev) G.camTarget = G.camPrev;
   G.camPrev = null;
   document.body.classList.remove('zooming');
-  hide('zoomClose'); hide('zoomBanner');
+  hide('zoomClose'); hide('zoomNote');
   if (G.mode === 'match' && G.state && !G.state.over) {
     show('fireBtn'); show('crosshair');
   }
@@ -2001,10 +2088,11 @@ function showPanel(title, bodyHTML, buttons) {
 }
 function goMenu() {
   G.mode = 'menu'; G.paused = false; G.zoomOpen = false; G.camPrev = null;
+  clearSpeech();
   document.body.classList.remove('zooming');
-  hide('zoomClose'); hide('zoomBanner');
+  hide('zoomClose'); hide('zoomNote');
   hide('hud'); hide('fireBtn'); hide('crosshair'); hide('actionBar');
-  hide('turnBanner'); hide('panelScreen'); hide('chapters');
+  hide('panelScreen'); hide('chapters');
   show('menu');
   setupDemo();
   refreshTexts();
@@ -2023,7 +2111,14 @@ function openChapters() {
       <small>${locked ? t.locked : t.chDesc[ch.n - 1]}</small>
       <span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
     card.onclick = () => {
-      if (locked) { toast(t.locked, 1600); return; }
+      if (locked) {
+        // feedback on the card itself — no notice in the middle of the screen
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 420);
+        return;
+      }
       SFX.select(); startChapter(ch.n);
     };
     grid.appendChild(card);
@@ -2174,7 +2269,7 @@ function tapTile(tile) {
   SFX.select();
   if (!moves.length) {
     G.selected = tile.id; G.handShake = 1;
-    toast(T().noMatch, 1500);
+    playerSay('noMatch', 1.5);
     refreshHUD();
     return;
   }
@@ -2328,6 +2423,17 @@ if (scene && scene !== 'menu') {
     sp.bubble = T().bubbles.peek[0]; sp.bubbleT = 99;
     const sp2 = spawnSpy({ red: false, phase: 'enter', pos: [-4.6, -3.9, 4.6] });
     sp2.bubble = T().bubbles.come[0]; sp2.bubbleT = 99;
+  } else if (scene === 'bubbles') {
+    // all three conversation bubbles at once: rival by his mouth,
+    // player by the hand/bow, snitch by its head — none in the middle
+    const ht = G.state.human[0];
+    G.state.ends = { left: ht.a, right: ht.b };
+    G.state.turn = 'human';
+    const sp = spawnSpy({ red: false, phase: 'pose', pos: [2.35, -3.18, 4.28] });
+    sp.groundY = -3.18; sp.moving = false; sp.pose = 'peek'; sp.expr = 'curious';
+    sp.bubble = T().bubbles.peek[0]; sp.bubbleT = 99;
+    clearSpeech();
+    playerSay('hit', 99);
   } else if (scene === 'stairs') {
     const sp = spawnSpy({ red: false, phase: 'stairs', pos: stairPoint(0.55) });
     sp.stairT = 0.55; sp.groundY = stairPoint(0.55)[1] + 0.18;
@@ -2390,7 +2496,7 @@ if (scene && scene !== 'menu') {
     mk(0, 'royal', 'suit', 'celebrate', 'laugh');
     mk(1.55, 'red', 'hoodie', 'peek', 'sly').flashT = 0.2;
     G.paused = true;
-    hide('crosshair'); hide('fireBtn'); hide('turnBanner');
+    hide('crosshair'); hide('fireBtn');
     G.cam.yaw = 0; G.cam.pitch = 0.34; G.cam.dist = 8.6;
     G.cam.tx = 0; G.cam.ty = -2.55; G.cam.tz = 4.35;
   } else if (scene === 'win') {
@@ -2399,6 +2505,8 @@ if (scene && scene !== 'menu') {
     G.state.points = 23;
     endMatch();
   }
+  // deterministic screenshots: no transient spawn warning over the scene
+  if (scene !== 'bubbles' && scene !== 'win') clearSpeech();
   refreshHUD();
 }
 requestAnimationFrame(loop);
