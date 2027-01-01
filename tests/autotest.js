@@ -69,6 +69,9 @@
       const sp3 = spawnSpy({ red: false, phase: 'enter', pos: [-4.6, -3.9, 4.6] });
       document.getElementById('zoomBtn').click();
       ok(G.zoomOpen && G.paused, 'zoom button opens top view and pauses');
+      ok(document.body.classList.contains('zooming') &&
+         getComputedStyle(document.getElementById('hud')).display === 'none',
+         'zoom hides HUD for a wide table image');
       ok(!document.getElementById('zoomClose').classList.contains('hidden'),
          'zoom shows the X button');
       const frozenTime = G.time, frozenPos = sp3.pos.slice();
@@ -77,9 +80,35 @@
          sp3.pos[0] === frozenPos[0] && sp3.pos[2] === frozenPos[2],
          'while zoomed, time and snitch stay frozen');
       document.getElementById('zoomClose').click();
-      ok(!G.zoomOpen && !G.paused, 'X closes zoom and resumes the game');
+      ok(!G.zoomOpen && !G.paused && !document.body.classList.contains('zooming'),
+         'X closes zoom and resumes the game');
       step(1.2);
       ok(G.time > frozenTime, 'after X, the game runs again');
+
+      // buy button: small, red, translucent, blinking, corner, tappable
+      const pool = [...G.state.human, ...G.state.cpu, ...G.state.boneyard];
+      G.state.human = pool.filter(t => t.a > 1 && t.b > 1).slice(0, 6);
+      G.state.boneyard = pool.filter(t => !G.state.human.includes(t)).slice(0, 9);
+      G.state.ends = { left: 0, right: 1 };
+      G.state.turn = 'human'; G.pendingSideTile = null;
+      setLang('pt'); refreshHUD();
+      const drawBtn = document.querySelector('.actBtn.draw');
+      const dr = drawBtn.getBoundingClientRect();
+      const dcs = getComputedStyle(drawBtn);
+      ok(!!drawBtn && drawBtn.textContent.includes('Comprar') &&
+         document.getElementById('actionBar').classList.contains('corner'),
+         'buy button appears in the corner when no move');
+      ok(dr.width <= 130 && dr.left < 40 && dr.right < innerWidth * 0.45 &&
+         dr.top > innerHeight * 0.3 && dr.bottom < innerHeight * 0.72,
+         'buy button is small and off the player tiles');
+      ok(dcs.animationName === 'drawBlink' &&
+         /rgba\(2\d\d, \d+, \d+, 0\.\d+\)/.test(dcs.backgroundColor),
+         'buy button is red, translucent and blinking');
+      const handBefore = G.state.human.length, boneBefore = G.state.boneyard.length;
+      drawBtn.click();
+      ok(G.state.human.length === handBefore + 1 &&
+         G.state.boneyard.length === boneBefore - 1,
+         'tapping the corner buy button draws a tile');
 
       // flags switch everything
       setLang('pt');

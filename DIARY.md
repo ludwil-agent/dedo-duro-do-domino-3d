@@ -126,3 +126,51 @@
   modelados em código, mais naturais e polidos, mas não foto — teto do
   navegador fluido no Galaxy A05s, como avisado. Regras/espionagem/flechas
   seguem 100% reais. Vitrines continuam esperando o ok dele.
+
+## 01/01/2027 12:51–12:54 — ajustes do teste dele + palito novo
+
+- Wilson testou no celular e mandou print com círculo rosa no botão
+  "Comprar do monte": estava grande e **em cima das pedras dele**.
+  Ajuste: botão de comprar (e passar) agora é **pequenininho no canto,
+  do lado da mesa**, fora das pedras, **vermelho transparente**
+  (fundo ~30% de opacidade, subindo no pulso) e **piscando em vermelho**,
+  com rótulo curto "Comprar"/"Draw" e título completo acessível. Continua
+  tocável (118×50) e claro quando é hora de comprar.
+- **Zoom com imagem ampla da mesa:** o enquadramento agora é calculado
+  pela sequência de pedras (perto com poucas pedras, afastando conforme a
+  sequência cresce, sempre cabendo a mesa toda), HUD/bandeiras/apoio
+  escondidos enquanto olha, banner compacto no canto. Pausa total e
+  Xzinho para voltar mantidos e testados.
+- **Pedras mais polidas:** espessura maior, faixas de bisel nas laterais,
+  bisel duplo na face (sulco escuro + lábio claro), gloss mais forte com
+  ponto especular, veios sutis de marfim, divisória gravada com lábio,
+  pino de latão com sombra e brilho, pips mais fundos com sombra de
+  borda, crescente interno e glint. Screenshot de perto em
+  `screenshots/tiles.png`.
+- **Homem-palito novo (referências dele às 12:54):** Wilson enviou duas
+  imagens de referência (copiadas para `referencia-palito-moletom-wilson.jpg`
+  e `referencia-palito-terno-wilson.jpg`) e pediu: palito mais ou menos
+  daquele jeito, **azul claro royal** como cor principal, misturando
+  cores aos poucos. Implementado como **influência de estilo/proporção,
+  desenho próprio** (sem copiar o desenho, a letra nem o logo das
+  imagens): palito mais alto e esguio, cabeça redonda grande e clara com
+  cabelo, olhos escuros semicerrados maliciosos + sobrancelhas expressivas
+  (15 expressões mantidas), roupa simples própria alternando moletom
+  (capuz, cordões, bolso) e terno (camisa, gravata dourada), membros
+  finos escuros articulados, pés ovais.
+- **Paleta registrada:** base **azul claro royal** (`#3d7bff`) nos
+  capítulos 1–4; **vermelho** continua o mais rápido/esquivador do
+  capítulo 4 em diante; cores misturando aos poucos — verde-água do
+  capítulo 5, roxo do 7, laranja do 9 (sempre com o royal predominando).
+  A cor base **mudou de preto para azul royal por pedido dele** em
+  01/01/2027; o preto ficou nos membros finos, como nas referências.
+- **Testes:** lógica 588/588; navegador celular **20/20** (inclui botão
+  de compra pequeno/transparente/piscando no canto fora das pedras e
+  tocável comprando de verdade, zoom amplo escondendo o HUD, pausa/X).
+  Screenshots novos: `draw.png` (botão no canto, PT), `zoom.png` (mesa
+  ampla pausada), `tiles.png` (pedras de perto), `stickman.png` (palito
+  novo de perto: moletom royal, terno royal, vermelho), `spy.png`,
+  `red.png`.
+- **Grau honesto:** visual ~84% → **~86%** do prompt; pedras e palito bem
+  mais próximos do pedido, ainda modelados em código no teto fluido do
+  celular dele. Aguardando ele aprovar o visual do palito novo.

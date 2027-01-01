@@ -23,6 +23,7 @@ const STR = {
     youStart: '🎲 You start! Play any tile.',
     cpuStarts: '🤖 The computer starts…',
     draw: '🂠 Draw from boneyard', pass: '⏭ Pass turn',
+    drawShort: '🂠 Draw', passShort: '⏭ Pass',
     leftEnd: '⬅ Left end', rightEnd: 'Right end ➡',
     noMatch: 'That tile does not match either end!',
     mustDraw: 'No move? Draw from the boneyard!',
@@ -56,7 +57,7 @@ const STR = {
     on: 'ON', off: 'OFF',
     howTitle: '❓ How to play',
     howBody: `<p>🎲 <b>Dominoes for real:</b> 28 tiles, 7 for you, 7 for the computer, 14 in the boneyard. Tap a glowing tile to play it. No move? Draw until you can play, or pass.</p>
-      <p>🕵️ <b>The snitches:</b> little black spies (and red ones later!) sneak up, climb your hands and peek at your tiles one by one. Then they run up the staircase to tell the computer — and only then does the computer learn those tiles and start blocking you.</p>
+      <p>🕵️ <b>The snitches:</b> little royal-blue stick spies (more colors later, red ones are faster!) sneak up, climb your hands and peek at your tiles one by one. Then they run up the staircase to tell the computer — and only then does the computer learn those tiles and start blocking you.</p>
       <p>📸 Each snitch carries a little camera: when it peeks at a tile, <b>click — flash!</b> — it photographs your tile. After the photos it runs for the staircase to deliver them.</p><p>🏹 <b>Your bow — infinite arrows:</b> aim fast like a sniper — move to aim, tap/click anywhere (or the SHOOT button) to fire, as many arrows as you want. <b>3 hits</b> eliminate a snitch: the 1st startles it, the 2nd slows it down, the 3rd drops it — before it delivers your secrets!</p>
       <p>🔍 <b>Top view:</b> tap the TOP button to zoom over the table and see every tile from above — the game <b>pauses</b> while you look, snitches frozen. Tap the ✕ to jump back in and shoot!</p>
       <p>⭐ Win the domino game, protect your secrets and drop snitches to earn 3 stars in each of the 10 chapters.</p>`,
@@ -94,6 +95,7 @@ const STR = {
     youStart: '🎲 Você começa! Jogue qualquer pedra.',
     cpuStarts: '🤖 O computador começa…',
     draw: '🂠 Comprar do monte', pass: '⏭ Passar a vez',
+    drawShort: '🂠 Comprar', passShort: '⏭ Passar',
     leftEnd: '⬅ Ponta esquerda', rightEnd: 'Ponta direita ➡',
     noMatch: 'Essa pedra não encaixa em nenhuma ponta!',
     mustDraw: 'Sem jogada? Compre do monte!',
@@ -127,7 +129,7 @@ const STR = {
     on: 'LIGADO', off: 'DESLIGADO',
     howTitle: '❓ Como jogar',
     howBody: `<p>🎲 <b>Dominó de verdade:</b> 28 pedras, 7 pra você, 7 pro computador, 14 no monte. Toque numa pedra brilhando pra jogar. Sem jogada? Compre até conseguir, ou passe.</p>
-      <p>🕵️ <b>Os dedo-duros:</b> espiõezinhos pretos (e vermelhos depois!) chegam sorrateiros, sobem nas suas mãos e espiam suas pedras uma por uma. Depois correm pra escadaria pra contar pro computador — e só aí ele aprende aquelas pedras e começa a te fechar.</p>
+      <p>🕵️ <b>Os dedo-duros:</b> espiõezinhos palito azul royal (mais cores depois, os vermelhos são mais rápidos!) chegam sorrateiros, sobem nas suas mãos e espiam suas pedras uma por uma. Depois correm pra escadaria pra contar pro computador — e só aí ele aprende aquelas pedras e começa a te fechar.</p>
       <p>📸 Cada dedo-duro tem uma camerazinha: quando espia uma pedra, <b>clique — flash!</b> — ele fotografa sua pedra. Depois das fotos, corre pra escadaria pra entregar.</p><p>🏹 <b>Seu arco — flechas infinitas:</b> mire rapidinho igual sniper — mova pra mirar, toque/clique em qualquer lugar (ou no botão ATIRAR) pra disparar, quantas flechas quiser. <b>3 acertos</b> eliminam um dedo-duro: o 1º assusta, o 2º deixa lento, o 3º derruba — antes de ele entregar seus segredos!</p>
       <p>🔍 <b>Vista de cima:</b> toque no botão MESA pra dar zoom sobre a mesa e enxergar todas as pedras de cima — o jogo <b>pausa</b> enquanto você olha, dedo-duros congelados. Toque no ✕ pra voltar e atirar!</p>
       <p>⭐ Vença no dominó, proteja seus segredos e derrube dedo-duros pra ganhar 3 estrelas em cada um dos 10 capítulos.</p>`,
@@ -474,12 +476,22 @@ function tile3(c, w, h, t, u, v, va, vb, opts) {
   ];
   const hw = w / 2, hh = h / 2, ht = t / 2;
   const body = opts.back ? '#26304d' : '#f5efe0';
-  // polished sides with warm/cool falloff
-  poly3([P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, hh, -ht), P(-hw, hh, -ht)], shade(body, 0.5));
-  poly3([P(-hw, -hh, ht), P(-hw, -hh, -ht), P(-hw, hh, -ht), P(-hw, hh, ht)], shade(body, 0.78));
-  poly3([P(hw, -hh, -ht), P(hw, -hh, ht), P(hw, hh, ht), P(hw, hh, -ht)], shade(body, 0.64));
-  poly3([P(-hw, hh, ht), P(hw, hh, ht), P(hw, hh, -ht), P(-hw, hh, -ht)], shade(body, 1.02));
-  poly3([P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, -hh, ht), P(-hw, -hh, ht)], shade(body, 0.56));
+  // polished sides with warm/cool falloff + bright chamfer strips so the
+  // tile reads as a thick, glossy 3D piece, not a flat card
+  poly3([P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, hh, -ht), P(-hw, hh, -ht)], shade(body, 0.46));
+  poly3([P(-hw, -hh, ht), P(-hw, -hh, -ht), P(-hw, hh, -ht), P(-hw, hh, ht)], shade(body, 0.8));
+  poly3([P(hw, -hh, -ht), P(hw, -hh, ht), P(hw, hh, ht), P(hw, hh, -ht)], shade(body, 0.6));
+  poly3([P(-hw, hh, ht), P(hw, hh, ht), P(hw, hh, -ht), P(-hw, hh, -ht)], shade(body, 1.08));
+  poly3([P(-hw, -hh, -ht), P(hw, -hh, -ht), P(hw, -hh, ht), P(-hw, -hh, ht)], shade(body, 0.52));
+  const bev = Math.min(w, h) * 0.045;
+  poly3([P(-hw, hh - bev, ht), P(hw, hh - bev, ht), P(hw, hh, ht), P(-hw, hh, ht)],
+        'rgba(255,255,248,.55)');
+  poly3([P(-hw, -hh, ht), P(hw, -hh, ht), P(hw, -hh + bev, ht), P(-hw, -hh + bev, ht)],
+        'rgba(80,55,20,.28)');
+  poly3([P(-hw, -hh, ht), P(-hw + bev, -hh, ht), P(-hw + bev, hh, ht), P(-hw, hh, ht)],
+        'rgba(255,255,248,.34)');
+  poly3([P(hw - bev, -hh, ht), P(hw, -hh, ht), P(hw, hh, ht), P(hw - bev, hh, ht)],
+        'rgba(80,55,20,.22)');
   const facePts = [P(-hw, -hh, ht), P(hw, -hh, ht), P(hw, hh, ht), P(-hw, hh, ht)];
   const pr = facePts.map(project);
   if (pr.some(p => !p)) return null;
@@ -521,32 +533,55 @@ function tile3(c, w, h, t, u, v, va, vb, opts) {
     cornerPath(0);
     const g = ctx.createLinearGradient(pr[3].x, pr[3].y, pr[1].x, pr[1].y);
     if (opts.back) {
-      g.addColorStop(0, '#3d4c7d'); g.addColorStop(0.45, '#2b3760');
-      g.addColorStop(1, '#18223f');
+      g.addColorStop(0, '#46588c'); g.addColorStop(0.4, '#2b3760');
+      g.addColorStop(0.78, '#1d2947'); g.addColorStop(1, '#131c33');
     } else {
-      g.addColorStop(0, '#fffef8'); g.addColorStop(0.42, '#f7efdb');
-      g.addColorStop(0.78, '#e9dcbf'); g.addColorStop(1, '#dcc9a2');
+      g.addColorStop(0, '#fffefb'); g.addColorStop(0.3, '#fbf3df');
+      g.addColorStop(0.62, '#f0e2c4'); g.addColorStop(0.86, '#e2cfa6');
+      g.addColorStop(1, '#cdb384');
     }
     ctx.fillStyle = g; ctx.fill();
     if (glow || selected) ctx.restore();
+    ctx.lineJoin = 'round';
     ctx.lineWidth = selected ? 4 : 2;
-    ctx.strokeStyle = selected ? '#ffd94d' : glow ? '#57d98d' : 'rgba(96,72,38,.6)';
+    ctx.strokeStyle = selected ? '#ffd94d' : glow ? '#57d98d' : 'rgba(96,72,38,.65)';
     cornerPath(0); ctx.stroke();
-    // inner bevel
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = opts.back ? 'rgba(255,217,77,.35)' : 'rgba(255,255,255,.75)';
-    cornerPath(Math.min(w, h) * 0.055); ctx.stroke();
-    // gloss sweep across the polished face
+    // double bevel: dark groove + bright inner lip = carved polished edge
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = opts.back ? 'rgba(8,12,28,.55)' : 'rgba(122,92,48,.4)';
+    cornerPath(Math.min(w, h) * 0.04); ctx.stroke();
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = opts.back ? 'rgba(255,217,77,.42)' : 'rgba(255,255,255,.85)';
+    cornerPath(Math.min(w, h) * 0.075); ctx.stroke();
+    // gloss sweep + specular spot + faint ivory veins across the face
     ctx.save(); cornerPath(0); ctx.clip();
     const gloss = ctx.createLinearGradient(pr[3].x, pr[3].y, pr[1].x, pr[1].y);
-    gloss.addColorStop(0, 'rgba(255,255,255,.34)');
-    gloss.addColorStop(0.32, 'rgba(255,255,255,.05)');
-    gloss.addColorStop(0.55, 'rgba(255,255,255,0)');
-    gloss.addColorStop(1, 'rgba(70,45,10,.13)');
+    gloss.addColorStop(0, 'rgba(255,255,255,.46)');
+    gloss.addColorStop(0.22, 'rgba(255,255,255,.14)');
+    gloss.addColorStop(0.42, 'rgba(255,255,255,0)');
+    gloss.addColorStop(0.72, 'rgba(255,255,255,.07)');
+    gloss.addColorStop(1, 'rgba(70,45,10,.17)');
     ctx.fillStyle = gloss;
     ctx.fillRect(Math.min(...pr.map(p => p.x)) - 4, Math.min(...pr.map(p => p.y)) - 4,
                  Math.abs(pr[1].x - pr[0].x) + Math.abs(pr[3].x - pr[0].x) + 8,
                  Math.abs(pr[3].y - pr[0].y) + Math.abs(pr[1].y - pr[0].y) + 8);
+    const sp0 = at(-hw * 0.52, hh * 0.55), spR = Math.min(w, h) * pr[0].s * 0.42;
+    const spec = ctx.createRadialGradient(sp0.x, sp0.y, 0, sp0.x, sp0.y, spR);
+    spec.addColorStop(0, 'rgba(255,255,255,.5)');
+    spec.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.beginPath(); ctx.ellipse(sp0.x, sp0.y, spR, spR * 0.55, -0.6, 0, Math.PI * 2);
+    ctx.fillStyle = spec; ctx.fill();
+    if (!opts.back) {
+      ctx.strokeStyle = 'rgba(176,148,96,.16)'; ctx.lineWidth = 1.1;
+      for (let i = 0; i < 3; i++) {
+        const seed = (va * 7 + vb * 13 + i * 29) % 10 / 10;
+        const a = at(-hw + seed * w * 0.5, hh * (0.75 - i * 0.55));
+        const b = at(hw * (0.25 + seed * 0.6), hh * (0.35 - i * 0.55));
+        ctx.beginPath(); ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + 4, b.x, b.y);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
     if (opts.back) {
       const c0 = at(0, 0), r = Math.min(w, h) * pr[0].s * 0.17;
@@ -564,28 +599,40 @@ function tile3(c, w, h, t, u, v, va, vb, opts) {
       ctx.fillStyle = '#26304d'; ctx.fill();
       return;
     }
-    // engraved divider + brass center pin
+    // engraved divider (groove + lip) + brass center pin with shadow
     const dTop = at(0, hh * 0.9), dBot = at(0, -hh * 0.9);
-    ctx.beginPath(); ctx.moveTo(dTop.x + 1.2, dTop.y); ctx.lineTo(dBot.x + 1.2, dBot.y);
-    ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(dTop.x + 1.6, dTop.y); ctx.lineTo(dBot.x + 1.6, dBot.y);
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(dTop.x, dTop.y); ctx.lineTo(dBot.x, dBot.y);
-    ctx.strokeStyle = 'rgba(96,72,38,.65)'; ctx.lineWidth = 2.2; ctx.stroke();
-    const pin = at(0, 0), pinR = Math.max(2.2, h * pr[0].s * 0.038);
-    const pg2 = ctx.createRadialGradient(pin.x - pinR * 0.35, pin.y - pinR * 0.35, pinR * 0.1, pin.x, pin.y, pinR);
-    pg2.addColorStop(0, '#fff3c4'); pg2.addColorStop(1, '#9a7414');
+    ctx.strokeStyle = 'rgba(84,60,28,.78)'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(dTop.x - 1.4, dTop.y); ctx.lineTo(dBot.x - 1.4, dBot.y);
+    ctx.strokeStyle = 'rgba(122,92,48,.35)'; ctx.lineWidth = 1.1; ctx.stroke();
+    const pin = at(0, 0), pinR = Math.max(2.4, h * pr[0].s * 0.042);
+    ctx.beginPath(); ctx.arc(pin.x + pinR * 0.25, pin.y + pinR * 0.4, pinR, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(70,45,10,.35)'; ctx.fill();
+    const pg2 = ctx.createRadialGradient(pin.x - pinR * 0.4, pin.y - pinR * 0.45, pinR * 0.08, pin.x, pin.y, pinR);
+    pg2.addColorStop(0, '#fff8d8'); pg2.addColorStop(0.55, '#e8c65a'); pg2.addColorStop(1, '#8a6410');
     ctx.beginPath(); ctx.arc(pin.x, pin.y, pinR, 0, Math.PI * 2);
     ctx.fillStyle = pg2; ctx.fill();
-    const pipR = Math.max(2.2, Math.min(w, h) * pr[0].s * 0.088);
+    ctx.beginPath(); ctx.arc(pin.x - pinR * 0.35, pin.y - pinR * 0.4, pinR * 0.28, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
+    const pipR = Math.max(2.4, Math.min(w, h) * pr[0].s * 0.094);
     const drawHalf = (val, centerDu) => {
       for (const [px, py] of PIP_POS[val]) {
         const q = at(centerDu + px * hw * 0.42, py * hh * 0.58);
-        // recessed pip: dark well + inner shading + tiny top highlight
-        const pg = ctx.createRadialGradient(q.x + pipR * 0.25, q.y + pipR * 0.3, pipR * 0.12, q.x, q.y, pipR);
-        pg.addColorStop(0, '#050508'); pg.addColorStop(0.72, '#17171f'); pg.addColorStop(1, '#3d3d48');
+        // deep recessed pip: rim shadow, dark well, inner crescent, glint
+        ctx.beginPath(); ctx.arc(q.x, q.y + pipR * 0.14, pipR * 1.08, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(96,72,38,.38)'; ctx.fill();
+        const pg = ctx.createRadialGradient(q.x + pipR * 0.28, q.y + pipR * 0.34, pipR * 0.1, q.x, q.y, pipR);
+        pg.addColorStop(0, '#030306'); pg.addColorStop(0.62, '#101018');
+        pg.addColorStop(0.88, '#26262f'); pg.addColorStop(1, '#4a4a58');
         ctx.beginPath(); ctx.arc(q.x, q.y, pipR, 0, Math.PI * 2);
         ctx.fillStyle = pg; ctx.fill();
-        ctx.beginPath(); ctx.arc(q.x, q.y, pipR, Math.PI * 1.05, Math.PI * 1.75);
-        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.beginPath(); ctx.arc(q.x, q.y, pipR * 0.92, Math.PI * 1.02, Math.PI * 1.78);
+        ctx.strokeStyle = 'rgba(255,255,255,.62)'; ctx.lineWidth = Math.max(1, pipR * 0.16); ctx.stroke();
+        ctx.beginPath(); ctx.arc(q.x - pipR * 0.34, q.y - pipR * 0.42, pipR * 0.16, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill();
       }
     };
     drawHalf(va, -hw / 2);
@@ -797,7 +844,7 @@ function drawTable() {
   const pile = G.state ? G.state.boneyard.length : 14;
   const layers = Math.min(4, Math.ceil(pile / 4));
   for (let i = 0; i < layers; i++)
-    tile3([-4.35 + (i % 2) * 0.1, 0.22 + i * 0.13, -4.55], 1.15, 0.6, 0.14,
+    tile3([-4.35 + (i % 2) * 0.1, 0.24 + i * 0.15, -4.55], 1.15, 0.6, 0.2,
           [1, 0, 0], [0, 0, -1], 0, 0, { back: true });
   // brass coin bowl right corner
   shadow3([4.45, 0.12, -4.6], 0.62, 0.45, 0.35);
@@ -837,7 +884,7 @@ function drawChain() {
     const v = it.dbl ? [1, 0, 0] : [0, 0, -it.dir];
     const va = it.dir > 0 ? it.c.left : it.c.right;
     const vb = it.dir > 0 ? it.c.right : it.c.left;
-    tile3([it.x, 0.2 + lift, it.z], 1.32, 0.7, 0.17, u, v, va, vb, {});
+    tile3([it.x, 0.22 + lift, it.z], 1.32, 0.7, 0.23, u, v, va, vb, {});
   }
   // glowing end markers when it's the human turn
   if (G.mode === 'match' && G.state.turn === 'human' && G.state.ends && !G.state.over) {
@@ -923,7 +970,7 @@ function drawPlayerHand() {
     const sel = G.selected === tile.id;
     const lift = sel ? 0.42 : legal.has(tile.id) ? 0.1 + Math.sin(G.time * 4 + i) * 0.03 : 0;
     shadow3([p.x, -3.86, p.z + 0.4], 0.5, 0.3, 0.35);
-    const c = tile3([p.x, p.y + lift, p.z], 1.72, 0.96, 0.16, u, v, tile.a, tile.b,
+    const c = tile3([p.x, p.y + lift, p.z], 1.72, 0.96, 0.21, u, v, tile.a, tile.b,
                     { glow: legal.has(tile.id), selected: sel });
     if (c) handHit.push({ tile, x: c.x, y: c.y, r: 0.62 * c.s });
     // "known by CPU" eye marker on leaked tiles
@@ -1086,21 +1133,27 @@ function drawStairs() {
 }
 
 /* ---------------- the snitches ------------------------------------------ */
-/* Stick figure, all black (or red), white eyes + mouth only.
+/* Tall stick figure in Wilson's reference spirit (style influence only,
+   own design): big round light head, hair, simple hoodie/suit outfit in
+   royal light blue (colors mix in by chapter; red = faster/dodger),
+   thin dark limbs, oval feet, very readable expressions.
    Expressions: sly, laugh, squint, side, wide, surprise, pleased, curious,
    fear, despair, open, closed, celebrate, pain, defeated. */
 function drawSpy(sp) {
-  const col = sp.red ? '#c0392b' : '#17171f';
-  const colHi = sp.red ? '#e74c3c' : '#2c2c3a';
+  const pal = SPY_PALETTES[sp.palette] || SPY_PALETTES.royal;
+  const col = '#1b2340';            // thin dark limbs, like the references
+  const colHi = pal.suitHi;
+  const suit = pal.suit;
   const [x, y, z] = sp.pos;
   const h = sp.scale || 1;
   const crouch = sp.crouch || 0;
   const fall = sp.fall || 0;              // 0 upright -> 1 flat on back
   const bounce = Math.abs(Math.sin(sp.gait)) * 0.07 * (sp.moving ? 1 : 0.25);
   const baseY = y + bounce * h;
-  const hipY = baseY + (0.52 - crouch * 0.16) * h * (1 - fall * 0.75);
-  const shoulderY = baseY + (0.88 - crouch * 0.24) * h * (1 - fall * 0.8);
-  const headY = baseY + (1.13 - crouch * 0.26) * h * (1 - fall * 0.82);
+  // taller, slimmer stick figure (Wilson 01/01: like the internet stickmen)
+  const hipY = baseY + (0.7 - crouch * 0.2) * h * (1 - fall * 0.75);
+  const shoulderY = baseY + (1.16 - crouch * 0.3) * h * (1 - fall * 0.8);
+  const headY = baseY + (1.46 - crouch * 0.32) * h * (1 - fall * 0.82);
   const lean = (sp.lean || 0) + crouch * 0.22;
   const hx = x + Math.sin(lean) * 0.3 * h + fall * 0.55 * h;
   const sx = x + Math.sin(lean) * 0.16 * h + fall * 0.3 * h;
@@ -1108,20 +1161,31 @@ function drawSpy(sp) {
   // legs: two segments, tiptoe gait
   for (const s of [-1, 1]) {
     const ph = sp.gait + (s > 0 ? Math.PI : 0);
-    const swing = sp.moving ? Math.sin(ph) * 0.3 : s * 0.1;
-    const lift = sp.moving ? Math.max(0, Math.cos(ph)) * 0.16 : 0;
+    const swing = sp.moving ? Math.sin(ph) * 0.38 : s * 0.12;
+    const lift = sp.moving ? Math.max(0, Math.cos(ph)) * 0.2 : 0;
     const foot = [x + swing * h * sp.dirX + s * 0.1 * h,
                   baseY + lift * h + fall * 0.05,
                   z + swing * h * sp.dirZ];
     const knee = [(x + foot[0]) / 2 + s * 0.05, (hipY + foot[1]) / 2 + 0.05, (z + foot[2]) / 2];
-    capsule3([x + s * 0.07 * h, hipY, z], knee, 0.055 * h, col);
-    capsule3(knee, foot, 0.05 * h, col);
-    sphere3([foot[0] + sp.dirX * 0.05 * h, foot[1], foot[2] + sp.dirZ * 0.05 * h], 0.085 * h, colHi, 0.62);
+    capsule3([x + s * 0.06 * h, hipY, z], knee, 0.046 * h, col);
+    capsule3(knee, foot, 0.042 * h, col);
+    sphere3([foot[0] + sp.dirX * 0.09 * h, foot[1] + 0.015 * h, foot[2] + sp.dirZ * 0.09 * h], 0.105 * h, col, 0.42);
   }
-  // torso with hip/shoulder volume (polished stick, same identity)
-  capsule3([x, hipY, z], [sx, shoulderY, z], 0.09 * h, col);
-  sphere3([x, hipY, z], 0.13 * h, col, 0.85);
-  sphere3([sx, shoulderY, z], 0.14 * h, colHi, 0.8);
+  // outfit torso: hoodie or suit in the spy's color, own simple design
+  capsule3([x, hipY - 0.06 * h, z], [sx, shoulderY, z], 0.155 * h, suit);
+  sphere3([x, hipY - 0.02 * h, z], 0.16 * h, suit, 0.82);
+  sphere3([sx, shoulderY, z], 0.165 * h, suit, 0.78);
+  if (sp.outfit === 'hoodie') {
+    sphere3([sx, shoulderY + 0.1 * h, z - 0.13 * h], 0.17 * h, shade(suit, 0.82), 0.75); // hood
+    sphere3([(x + sx) / 2, hipY + 0.1 * h, z + 0.13 * h], 0.11 * h, shade(suit, 0.88), 0.62); // pocket
+    for (const s2 of [-1, 1])
+      capsule3([sx + s2 * 0.055 * h, shoulderY + 0.02 * h, z + 0.15 * h],
+               [sx + s2 * 0.07 * h, shoulderY - 0.24 * h, z + 0.17 * h], 0.018 * h, '#f4f6ff');
+  } else {
+    sphere3([sx, shoulderY - 0.04 * h, z + 0.12 * h], 0.09 * h, '#f4f6ff', 0.9); // shirt
+    capsule3([sx, shoulderY + 0.02 * h, z + 0.17 * h],
+             [sx, shoulderY - 0.3 * h, z + 0.18 * h], 0.032 * h, '#e8b93e');     // tie
+  }
   // arms by pose
   const rub = sp.pose === 'rub' ? Math.sin(G.time * 18) * 0.09 : 0;
   const celebrate = sp.pose === 'celebrate' ? Math.sin(G.time * 10) * 0.14 : 0;
@@ -1129,33 +1193,36 @@ function drawSpy(sp) {
     const ph = sp.gait + (s > 0 ? 0 : Math.PI);
     let hand;
     if (sp.pose === 'rub')
-      hand = [sx + s * (0.1 + rub), shoulderY - 0.28 * h, z + 0.3 * h];
+      hand = [sx + s * (0.1 + rub), shoulderY - 0.36 * h, z + 0.32 * h];
     else if (sp.pose === 'celebrate')
-      hand = [sx + s * (0.34 + celebrate), shoulderY + 0.42 * h, z + 0.1 * h];
+      hand = [sx + s * (0.4 + celebrate), shoulderY + 0.52 * h, z + 0.1 * h];
     else if (sp.pose === 'peek')
-      hand = [sx + s * 0.3 * h, shoulderY - 0.34 * h, z + 0.34 * h];
+      hand = [sx + s * 0.34 * h, shoulderY - 0.44 * h, z + 0.36 * h];
     else if (sp.pose === 'climb')
-      hand = [sx + s * 0.3 * h, shoulderY + (s > 0 ? 0.3 : -0.05) * h, z + 0.22 * h];
+      hand = [sx + s * 0.34 * h, shoulderY + (s > 0 ? 0.38 : -0.08) * h, z + 0.22 * h];
     else if (fall > 0.4)
-      hand = [sx + s * 0.42 * h, baseY + 0.12 * h, z + 0.15 * h];
+      hand = [sx + s * 0.5 * h, baseY + 0.12 * h, z + 0.15 * h];
     else
-      hand = [sx + (sp.moving ? Math.sin(ph) * 0.26 * sp.dirX : s * 0.3) * h,
-              shoulderY - 0.4 * h, z + (sp.moving ? Math.sin(ph) * 0.26 * sp.dirZ : 0.06) * h];
+      hand = [sx + (sp.moving ? Math.sin(ph) * 0.32 * sp.dirX : s * 0.34) * h,
+              shoulderY - 0.52 * h, z + (sp.moving ? Math.sin(ph) * 0.32 * sp.dirZ : 0.06) * h];
     const elbow = [(sx + hand[0]) / 2 + s * 0.13 * h, (shoulderY + hand[1]) / 2 - 0.04, (z + hand[2]) / 2];
-    capsule3([sx + s * 0.05 * h, shoulderY, z], elbow, 0.05 * h, col);
-    capsule3(elbow, hand, 0.045 * h, col);
-    sphere3(hand, 0.07 * h, colHi, 1);
+    capsule3([sx + s * 0.04 * h, shoulderY, z], elbow, 0.042 * h, col);
+    capsule3(elbow, hand, 0.038 * h, col);
+    sphere3(hand, 0.062 * h, '#f7f9ff', 1);
   }
-  // head (sphere3 adds rim light + specular: black stays readable)
-  sphere3([hx, headY, z], 0.27 * h, col, 1.05);
-  sphere3([hx, headY - 0.16 * h, z + 0.05 * h], 0.19 * h, col, 0.8);
-  // face (white eyes + mouth), drawn in screen space on the head
+  // big round light head + hair cap/fringe (own design, reference spirit)
+  capsule3([sx, shoulderY + 0.04 * h, z], [hx, headY - 0.2 * h, z], 0.04 * h, col);
+  sphere3([hx, headY, z], 0.28 * h, '#f7f9ff', 1.04);
+  sphere3([hx, headY + 0.22 * h, z - 0.07 * h], 0.24 * h, pal.hair, 0.68);
+  sphere3([hx - 0.14 * h, headY + 0.25 * h, z + 0.08 * h], 0.115 * h, pal.hair, 0.58);
+  sphere3([hx + 0.1 * h, headY + 0.27 * h, z + 0.06 * h], 0.105 * h, pal.hair, 0.56);
+  // face (dark eyes/brows/mouth on the light head), screen space
   const hp = project([hx, headY, z + 0.2 * h]);
   if (!hp) return;
   const expr = sp.expr || 'sly';
   const look = sp.look || 0;   // -1..1
   push(hp.d - 0.05, () => {
-    const r = 0.27 * h * hp.s;
+    const r = 0.28 * h * hp.s;
     const ex = r * 0.36, ey = -r * 0.12;
     const blink = (G.time * 0.9 + sp.id * 1.7) % 3.9 > 3.78 ? 0.15 : 1;
     const eyeW = r * 0.30, eyeH = blink * ({
@@ -1163,18 +1230,41 @@ function drawSpy(sp) {
       wide: 0.85, surprise: 0.95, fear: 0.9, despair: 0.7, pain: 0.25,
       defeated: 0.1, pleased: 0.3, curious: 0.65, open: 0.7,
     }[expr] ?? 0.5);
+    // expressive brows (sly = lowered, angled, like the reference spirit)
+    const browTilt = { sly: 0.34, squint: 0.4, pleased: 0.22, side: 0.18,
+      fear: -0.42, despair: -0.38, surprise: -0.3, wide: -0.26, pain: 0.3,
+      defeated: -0.2, curious: -0.12 }[expr] ?? 0.05;
+    ctx.strokeStyle = '#1b2340'; ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(2.2, r * 0.13);
+    for (const s of [-1, 1]) {
+      const bx = hp.x + s * ex, by = hp.y + ey - r * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(bx - s * eyeW * 1.15, by - browTilt * r * 0.32);
+      ctx.quadraticCurveTo(bx, by - r * 0.1, bx + s * eyeW * 1.05, by + browTilt * r * 0.32);
+      ctx.stroke();
+    }
     for (const s of [-1, 1]) {
       ctx.beginPath();
-      ctx.ellipse(hp.x + s * ex + look * r * 0.14, hp.y + ey, eyeW, Math.max(1.6, eyeW * eyeH * 1.5), 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.ellipse(hp.x + s * ex + look * r * 0.14, hp.y + ey,
+                  eyeW * 0.72, Math.max(1.8, eyeW * eyeH * 1.35), 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#14141c'; ctx.fill();
       if (eyeH > 0.3) {
         ctx.beginPath();
-        ctx.arc(hp.x + s * ex + look * r * 0.3, hp.y + ey + r * 0.02, eyeW * 0.42, 0, Math.PI * 2);
-        ctx.fillStyle = '#14141c'; ctx.fill();
+        ctx.arc(hp.x + s * ex + look * r * 0.14 - eyeW * 0.22, hp.y + ey - eyeW * 0.3,
+                Math.max(1.2, eyeW * 0.2), 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+      }
+      // sly upper-lid line over half-closed eyes
+      if (expr === 'sly' || expr === 'squint' || expr === 'pleased') {
+        ctx.beginPath();
+        ctx.moveTo(hp.x + s * ex - eyeW * 0.95, hp.y + ey - eyeW * eyeH * 0.9);
+        ctx.quadraticCurveTo(hp.x + s * ex, hp.y + ey - eyeW * eyeH * 1.35,
+                             hp.x + s * ex + eyeW * 0.95, hp.y + ey - eyeW * eyeH * 0.9);
+        ctx.strokeStyle = '#1b2340'; ctx.lineWidth = Math.max(1.8, r * 0.09); ctx.stroke();
       }
     }
     // mouth
-    ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#1b2340'; ctx.fillStyle = '#1b2340';
     ctx.lineWidth = Math.max(2, r * 0.11); ctx.lineCap = 'round';
     const my = hp.y + r * 0.42, mw = r * 0.42;
     ctx.beginPath();
@@ -1204,7 +1294,7 @@ function drawSpy(sp) {
       ctx.fillText('💔'.repeat(3 - sp.hp), hp.x, hp.y - r * 1.35);
     }
   });
-  sp.screen = { x: hp.x, y: hp.y, r: 0.55 * h * hp.s };
+  sp.screen = { x: hp.x, y: hp.y, r: 0.62 * h * hp.s };
   if (sp.pose === 'peek' || sp.flashT > 0) {
     const camP = project([hx, headY - 0.34 * h, z + 0.42 * h]);
     if (camP) push(camP.d - 0.06, () => {
@@ -1419,17 +1509,21 @@ function refreshActions() {
     bar.classList.add('hidden'); return;
   }
   const t = T();
-  const add = (label, cls, fn) => {
+  bar.classList.remove('corner');
+  const add = (label, cls, fn, title) => {
     const b = document.createElement('button');
     b.className = 'actBtn ' + cls; b.textContent = label; b.onclick = fn;
+    if (title) { b.title = title; b.setAttribute('aria-label', title); }
     bar.appendChild(b);
   };
   if (G.pendingSideTile) {
     add(t.leftEnd, 'end', () => humanPlay(G.pendingSideTile, 'left'));
     add(t.rightEnd, 'end', () => humanPlay(G.pendingSideTile, 'right'));
   } else if (G.state.turn === 'human' && !L.canPlay(G.state, 'human')) {
-    if (G.state.boneyard.length) add(t.draw, 'draw', humanDraw);
-    else add(t.pass, 'pass', humanPass);
+    // Small corner button beside the table — never over the player's tiles.
+    bar.classList.add('corner');
+    if (G.state.boneyard.length) add(t.drawShort, 'draw', humanDraw, t.draw);
+    else add(t.passShort, 'pass', humanPass, t.pass);
   }
   bar.classList.toggle('hidden', !bar.children.length);
 }
@@ -1440,6 +1534,7 @@ function startChapter(n) {
   G.mode = 'match';
   G.paused = false;
   G.zoomOpen = false; G.camPrev = null;
+  document.body.classList.remove('zooming');
   hide('zoomClose'); hide('zoomBanner');
   G.state = L.deal((Math.random() * 1e9) | 0, save.settings.opening);
   G.knowledge = L.makeKnowledge();
@@ -1565,6 +1660,24 @@ function cpuStep() {
 }
 
 /* ---------------- spies -------------------------------------------------- */
+/* Wilson 01/01/2027: royal light blue is the new base color; other colors
+   mix in gradually by chapter. Reds stay the faster/dodging ones. */
+const SPY_PALETTES = {
+  royal:  { suit: '#3d7bff', suitHi: '#6ea8ff', hair: '#24304f' },
+  teal:   { suit: '#12a5a0', suitHi: '#3fd0c8', hair: '#1d2b33' },
+  purple: { suit: '#7b4fd0', suitHi: '#a67fe8', hair: '#2a2140' },
+  orange: { suit: '#e07b24', suitHi: '#ffa14d', hair: '#3a2417' },
+  red:    { suit: '#c0392b', suitHi: '#e74c3c', hair: '#2b1717' },
+};
+function spyPalette(red) {
+  if (red) return 'red';
+  const n = G.chapter;
+  const pool = n >= 9 ? ['royal', 'royal', 'teal', 'purple', 'orange']
+    : n >= 7 ? ['royal', 'royal', 'teal', 'purple']
+    : n >= 5 ? ['royal', 'royal', 'teal']
+    : ['royal'];
+  return pool[(Math.random() * pool.length) | 0];
+}
 let spySeq = 0;
 let lastSpawnSide = 1;
 function spawnSpy(force) {
@@ -1584,6 +1697,8 @@ function spawnSpy(force) {
     gait: Math.random() * 6, moving: true, dirX: fromLeft ? 1 : -1, dirZ: 0,
     bubble: null, bubbleT: 0, waitT: 0, inspectIdx: 0, inspectList: [],
     dodgeCd: 0, hopT: 0, fall: 0, fade: 1, flashT: 0, photos: 0, scale: red ? 1.08 : 1.16,
+    palette: force && force.palette ? force.palette : spyPalette(red),
+    outfit: spySeq % 2 ? 'hoodie' : 'suit',
     speed: 1.55 * ch.speed * (red ? 1.38 : 1) *
            (save.settings.difficulty === 'easy' ? 0.82 :
             save.settings.difficulty === 'hard' ? 1.16 : 1),
@@ -1835,13 +1950,33 @@ function resolveArrow(a) {
 }
 
 /* ---------------- top-view zoom (pauses the whole game) ----------------- */
+/* Wide image of the table (Wilson 01/01): frame the whole chain of tiles
+   as large as the screen allows — close when few tiles, pulling back as
+   the chain grows — with the HUD hidden so the table fills the view. */
+function zoomFraming() {
+  const items = G.state && G.state.chain.length ? chainLayout(G.state.chain) : [];
+  if (!items.length)
+    return { yaw: 0, pitch: 1.12, dist: 14.5, tx: 0, ty: -0.1, tz: -2.2 };
+  const xs = items.map(i => i.x), zs = items.map(i => i.z);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+  const spanX = Math.max(...xs) - Math.min(...xs) + 2.6;   // tile + margins
+  const spanZ = Math.max(...zs) - Math.min(...zs) + 2.2;
+  const portrait = W <= H;
+  // distance so the chain spans most of the width (portrait is narrow)
+  const byWidth = spanX * (portrait ? 1.85 : 0.95);
+  const byDepth = spanZ * (portrait ? 1.55 : 1.9);
+  const dist = clamp(Math.max(byWidth, byDepth, 9.6), 9.6, 19.5);
+  return { yaw: 0, pitch: 1.12, dist, tx: cx, ty: -0.05, tz: cz };
+}
 function openZoom() {
   if (G.mode !== 'match' || G.paused || G.zoomOpen || !G.state || G.state.over) return;
   G.zoomOpen = true;
   G.paused = true;                       // snitches, timers, CPU: all frozen
   G.camPrev = { yaw: G.cam.yaw, pitch: G.cam.pitch, dist: G.cam.dist,
                 tx: G.cam.tx, ty: G.cam.ty, tz: G.cam.tz };
-  G.camTarget = { yaw: 0, pitch: 1.04, dist: 12.7, tx: 0, ty: -0.3, tz: -2.55 };
+  G.camTarget = zoomFraming();
+  document.body.classList.add('zooming');
   hide('fireBtn'); hide('crosshair'); hide('actionBar'); hide('turnBanner');
   $('zoomBanner').innerHTML = T().zoomTitle + '<br><small>' + T().zoomHint + '</small>';
   show('zoomBanner'); show('zoomClose');
@@ -1853,6 +1988,7 @@ function closeZoom() {
   G.paused = false;                      // resumes exactly where it stopped
   if (G.camPrev) G.camTarget = G.camPrev;
   G.camPrev = null;
+  document.body.classList.remove('zooming');
   hide('zoomClose'); hide('zoomBanner');
   if (G.mode === 'match' && G.state && !G.state.over) {
     show('fireBtn'); show('crosshair');
@@ -1878,6 +2014,7 @@ function showPanel(title, bodyHTML, buttons) {
 }
 function goMenu() {
   G.mode = 'menu'; G.paused = false; G.zoomOpen = false; G.camPrev = null;
+  document.body.classList.remove('zooming');
   hide('zoomClose'); hide('zoomBanner');
   hide('hud'); hide('fireBtn'); hide('crosshair'); hide('actionBar');
   hide('turnBanner'); hide('panelScreen'); hide('chapters');
@@ -2198,6 +2335,13 @@ if (scene && scene !== 'menu') {
     sp.groundY = -3.18; beginInspect(sp);
     sp.bubble = T().bubbles.peek[0]; sp.bubbleT = 99;
     if (scene === 'zoom') {
+      // longer chain so the wide framing shows the whole table of tiles
+      const pool = [...G.state.human, ...G.state.cpu, ...G.state.boneyard];
+      G.state.chain = pool.slice(0, 9).map(tile => ({ tile, left: tile.a, right: tile.b }));
+      G.state.human = pool.slice(9, 15); G.state.cpu = pool.slice(15, 21);
+      G.state.boneyard = pool.slice(21);
+      G.state.ends = { left: pool[0].a, right: pool[8].b };
+      G.state.turn = 'human';
       openZoom();
       // settle the camera instantly for the screenshot
       Object.assign(G.cam, G.camTarget); G.camTarget = null;
@@ -2209,6 +2353,39 @@ if (scene && scene !== 'menu') {
       G.cam.yaw = 0; G.cam.pitch = 0.55; G.cam.dist = 13.2;
       G.cam.tx = 0; G.cam.ty = -2.25; G.cam.tz = 3.1;
     }
+  } else if (scene === 'draw') {
+    // no legal move: small blinking red buy button in the corner
+    const pool = [...G.state.human, ...G.state.cpu, ...G.state.boneyard];
+    G.state.human = pool.filter(t => t.a > 1 && t.b > 1).slice(0, 6);
+    G.state.boneyard = pool.filter(t => !G.state.human.includes(t)).slice(0, 9);
+    G.state.ends = { left: 0, right: 1 };
+    G.state.turn = 'human';
+    const sp = spawnSpy({ red: false, phase: 'enter', pos: [4.9, -3.9, 4.6] });
+    sp.bubble = T().bubbles.come[0]; sp.bubbleT = 99;
+  } else if (scene === 'tiles') {
+    // polished tiles close-up + taller stickman beside the hand
+    const sp = spawnSpy({ red: false, phase: 'pose', pos: [3.15, -3.55, 4.55] });
+    sp.groundY = -3.55; sp.moving = false; sp.pose = 'peek'; sp.flashT = 0.2;
+    sp.bubble = T().bubbles.photo[0]; sp.bubbleT = 99;
+    G.paused = true; // freeze the close-up for the screenshot
+    G.cam.yaw = 0; G.cam.pitch = 0.58; G.cam.dist = 11.6;
+    G.cam.tx = 0; G.cam.ty = -1.7; G.cam.tz = 1.35;
+  } else if (scene === 'stickman') {
+    // close-up of the new stickman for Wilson to approve the look
+    const mk = (x, palette, outfit, pose, expr) => {
+      const sp = spawnSpy({ red: palette === 'red', phase: 'pose',
+                            pos: [x, -3.9, 4.55], palette });
+      sp.outfit = outfit; sp.moving = false; sp.pose = pose; sp.expr = expr;
+      sp.bubble = null; sp.bubbleT = 0;
+      return sp;
+    };
+    mk(-1.55, 'royal', 'hoodie', 'rub', 'sly');
+    mk(0, 'royal', 'suit', 'celebrate', 'laugh');
+    mk(1.55, 'red', 'hoodie', 'peek', 'sly').flashT = 0.2;
+    G.paused = true;
+    hide('crosshair'); hide('fireBtn'); hide('turnBanner');
+    G.cam.yaw = 0; G.cam.pitch = 0.34; G.cam.dist = 8.6;
+    G.cam.tx = 0; G.cam.ty = -2.55; G.cam.tz = 4.35;
   } else if (scene === 'win') {
     G.defenseScore = 340; G.eliminated = 4; G.leaked = 0;
     G.state.over = true; G.state.winner = 'human'; G.state.reason = 'domino';

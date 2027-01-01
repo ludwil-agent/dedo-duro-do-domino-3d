@@ -4,8 +4,8 @@
 
 ▶️ **Play free:** https://ludwil-agent.github.io/dedo-duro-do-domino-3d/
 
-A real domino game against the computer — with a twist. Tiny black snitch
-spies (and red ones later!) sneak in from both sides of your hands, climb up,
+A real domino game against the computer — with a twist. Tiny royal-blue stick
+snitches (more colors later, red ones are faster!) sneak in from both sides of your hands, climb up,
 and **photograph your tiles one by one** 📸. Then they run up the staircase
 to deliver the photos to the computer, and only then does the computer learn
 those tiles and start blocking you.
@@ -19,16 +19,21 @@ ever stopping the domino match.
 - 🎲 **Real dominoes:** double-six set, 28 tiles, 7 for you, 7 for the
   computer, 14 in the boneyard. Draw, pass, blocked games, pip counting.
   Opening by coin toss or highest double. Easy / Normal / Hard computer.
-- 🕵️ **The snitches:** stick-figure spies with white eyes and a malicious
-  grin, thought bubbles, 15 facial expressions, tiptoeing, hiding, jumping,
-  dodging your aim. They appear one at a time, from both sides of your
+- 🕵️ **The snitches:** tall stick figures with a big round light head,
+  hair, a simple hoodie or suit in royal light blue (teal, purple and
+  orange mix in later; red ones are faster and dodge), half-closed
+  malicious eyes, thought bubbles, 15 facial expressions, tiptoeing,
+  hiding, jumping. They appear one at a time, from both sides of your
   hands, in a fair amount you can eliminate while you keep playing.
 - 📸 **The camera:** every peeked tile gets a click and a flash — the photo
   is the espionage record. Eliminated before delivery, the secret dies
   with the snitch.
-- 🔍 **Top-view zoom:** tap the TOP button to zoom over the table and see
-  every tile from above — the game **pauses** while you look (snitches
+- 🔍 **Top-view zoom:** tap the TOP button for a wide top image of the
+  whole table of tiles — the game **pauses** while you look (snitches
   frozen), and the ✕ button jumps you back in to shoot.
+- 🂠 **Draw button:** when you have no move, a small translucent red
+  blinking button in the corner beside the table (never over your tiles)
+  draws from the boneyard.
 - 🏹 **Infinite arrows:** tap/click anywhere (or the SHOOT ∞ button) to
   fire. 1st hit startles, 2nd slows, 3rd eliminates.
 - 🌈 **10 chapters**, each with its own room theme: from 1 slow spy to
@@ -58,7 +63,7 @@ photographed **and** delivered.
 
 ```bash
 node tests/logic.test.cjs   # 588 rule/AI/spy/arrow checks
-# browser: open index.html?autotest=1  (15/15 in headless Chromium, incl. zoom pause/resume)
+# browser: open index.html?autotest=1  (20/20 in headless Chromium, incl. zoom pause/resume + corner draw button)
 ```
 
 ## Support
